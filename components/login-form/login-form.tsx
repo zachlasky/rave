@@ -10,8 +10,8 @@ const LoginForm = () => {
 
   const handleSubmit = async (email: string) => {
     setMessage('');
-    const result = await login(email);
 
+    const result = await login(email);
     if (result.error) {
       setMessage(`Error sending magic link: ${result.error}`);
     } else {
@@ -26,6 +26,7 @@ const LoginForm = () => {
         placeholder="Your Email"
         value={email}
         onChange={(e) => setEmail(e.target.value)}
+        name="email"
         required
       />
       <button type="submit">Send Magic Link</button>
