@@ -1,7 +1,5 @@
 const Page = () => {
-  return (
-    <div className="flex min-h-screen items-center justify-center bg-zinc-50 font-sans">Home</div>
-  );
+  return <div className="justify-center items-center text-center">Home</div>;
 };
 
 export default Page;
