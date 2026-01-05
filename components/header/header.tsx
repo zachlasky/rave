@@ -8,7 +8,9 @@ const Header = async () => {
   } = await supabase.auth.getUser();
 
   return (
-    <div className="border-b border-black h-20 text-right px-4 py-4 mb-20">
+    <div className="border-b border-black h-20 flex justify-between px-4 py-4 mb-20">
+      <h1>Header</h1>
+
       {user && (
         <form action={logout}>
           <button className="bg-black text-white px-4 py-2 rounded-md cursor-pointer" type="submit">
