@@ -1,0 +1,23 @@
+import { signOut } from '@/app/auth/actions';
+import { createClient } from '@/lib/supabase/server';
+
+const Header = async () => {
+  const supabase = await createClient();
+  const {
+    data: { user }
+  } = await supabase.auth.getUser();
+
+  return (
+    <div className="border-b border-black h-20 text-right px-4 py-4">
+      {user && (
+        <form action={signOut}>
+          <button className="bg-black text-white px-4 py-2 rounded-md cursor-pointer" type="submit">
+            Logout
+          </button>
+        </form>
+      )}
+    </div>
+  );
+};
+
+export { Header };
