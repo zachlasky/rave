@@ -1,4 +1,4 @@
-import { signOut } from '@/app/auth/actions';
+import { logout } from '@/app/auth/actions';
 import { createClient } from '@/lib/supabase/server';
 
 const Header = async () => {
@@ -10,7 +10,7 @@ const Header = async () => {
   return (
     <div className="border-b border-black h-20 text-right px-4 py-4">
       {user && (
-        <form action={signOut}>
+        <form action={logout}>
           <button className="bg-black text-white px-4 py-2 rounded-md cursor-pointer" type="submit">
             Logout
           </button>

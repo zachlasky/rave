@@ -2,34 +2,25 @@
 
 import { useState } from 'react';
 
-import { createClient } from '@/lib/supabase/client';
+import { login } from '@/app/auth/actions';
 
 const LoginForm = () => {
   const [email, setEmail] = useState('');
   const [message, setMessage] = useState('');
 
-  const handleSignIn = async (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (email: string) => {
     setMessage('');
+    const result = await login(email);
 
-    const supabase = createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: {
-        shouldCreateUser: false, // Only existing users can login
-        emailRedirectTo: `${window.location.origin}/auth/confirm`
-      }
-    });
-
-    if (error) {
-      setMessage(`Error sending magic link: ${error.message}`);
+    if (result.error) {
+      setMessage(`Error sending magic link: ${result.error}`);
     } else {
       setMessage('Check your email for the login link!');
     }
   };
 
   return (
-    <form onSubmit={handleSignIn}>
+    <form action={() => handleSubmit(email)}>
       <input
         type="email"
         placeholder="Your Email"
