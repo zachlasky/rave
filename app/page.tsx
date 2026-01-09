@@ -1,5 +1,5 @@
 const Page = () => {
-  return <div className="justify-center items-center text-center">Home</div>;
+  return;
 };
 
 export default Page;
