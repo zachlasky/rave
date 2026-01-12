@@ -12,7 +12,7 @@ const Reviews = ({ product, reviewsData, reviewsSummaryData }: TReviewsProps) =>
     <div>
       <h2 className="text-2xl font-bold my-4">
         {' '}
-        Reviews for {product.product_line} - {product.variant}
+        REVIEWS for {product.product_line} - {product.variant}
       </h2>
 
       <div className="my-4">
