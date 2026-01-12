@@ -1,20 +1,9 @@
-export interface Product {
-  id: string;
-  productLine: string;
-  asin: string;
-  variant: string;
-}
+type TProductTableProps = {
+  data: TProduct[];
+};
 
-const ProductTable = () => {
-  // Mock data for demonstration
-  const products: Product[] = [
-    { id: '1', productLine: 'Olly Gummies', asin: 'abc123', variant: 'Berry Flavor' },
-    { id: '2', productLine: 'Olly Gummies', asin: 'def123', variant: 'Strawberry Flavor' },
-    { id: '3', productLine: 'Gold Bond Hand Lotion', asin: 'abc456', variant: 'Sensitive Skin' },
-    { id: '4', productLine: 'Gold Bond Hand Lotion', asin: 'abc789', variant: 'Waterproof' }
-  ];
-
-  const sortedProducts = [...products].sort((a, b) => a.productLine.localeCompare(b.productLine));
+const ProductTable = ({ data }: TProductTableProps) => {
+  const sortedProducts = [...data].sort((a, b) => a.product_line.localeCompare(b.product_line));
 
   return (
     <div className="overflow-x-auto">
@@ -42,7 +31,7 @@ const ProductTable = () => {
           {sortedProducts.map((product) => (
             <tr key={product.id}>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {product.productLine}
+                {product.product_line}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.asin}</td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">

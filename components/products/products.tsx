@@ -1,7 +1,11 @@
-import { ProductForm } from './product-form';
-import { ProductTable } from './product-table';
+import { ProductForm } from './components/product-form';
+import { ProductTable } from './components/product-table';
 
-const Products = () => {
+type TProductsProps = {
+  data: TProduct[];
+};
+
+const Products = ({ data }: TProductsProps) => {
   return (
     <div>
       <div className="mt-4">
@@ -9,7 +13,7 @@ const Products = () => {
       </div>
 
       <div className="mt-4">
-        <ProductTable />
+        <ProductTable data={data} />
       </div>
     </div>
   );
