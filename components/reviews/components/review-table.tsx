@@ -1,10 +1,8 @@
-type TProductTableProps = {
-  data: TProduct[];
+type TReviewTableProps = {
+  data: TReview[];
 };
 
-const ProductTable = ({ data }: TProductTableProps) => {
-  const sortedProducts = [...data].sort((a, b) => a.product_line.localeCompare(b.product_line));
-
+const ReviewTable = ({ data }: TReviewTableProps) => {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
@@ -13,30 +11,28 @@ const ProductTable = ({ data }: TProductTableProps) => {
             <th
               scope="col"
               className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Product Line
+              RATING
             </th>
             <th
               scope="col"
               className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              Variant
+              TITLE
             </th>
             <th
               scope="col"
               className="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
-              ASIN
+              TEXT
             </th>
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
-          {sortedProducts.map((product) => (
+          {data.map((product) => (
             <tr key={product.id}>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
-                {product.product_line}
-              </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {product.variant}
+                {product.rating}
               </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.asin}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.title}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.text}</td>
             </tr>
           ))}
         </tbody>
@@ -45,4 +41,4 @@ const ProductTable = ({ data }: TProductTableProps) => {
   );
 };
 
-export { ProductTable };
+export { ReviewTable };

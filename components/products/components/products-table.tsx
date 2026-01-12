@@ -1,8 +1,14 @@
-type TReviewsTableProps = {
+'use client';
+
+import { useRouter } from 'next/navigation';
+
+type TProductsTableProps = {
   data: TProduct[];
 };
 
-const ReviwsTable = ({ data }: TReviewsTableProps) => {
+const ProductsTable = ({ data }: TProductsTableProps) => {
+  const router = useRouter();
+
   const sortedProducts = [...data].sort((a, b) => a.product_line.localeCompare(b.product_line));
 
   return (
@@ -29,8 +35,11 @@ const ReviwsTable = ({ data }: TReviewsTableProps) => {
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
           {sortedProducts.map((product) => (
-            <tr key={product.id}>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
+            <tr
+              className="hover:cursor-pointer hover:bg-blue-50"
+              key={product.id}
+              onClick={() => router.push(`/reviews?ASIN=${product.asin}`)}>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-900 hover:text-blue-500">
                 {product.product_line}
               </td>
               <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
@@ -45,4 +54,4 @@ const ReviwsTable = ({ data }: TReviewsTableProps) => {
   );
 };
 
-export { ReviwsTable };
+export { ProductsTable };
