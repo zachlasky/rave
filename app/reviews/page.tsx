@@ -87,20 +87,17 @@ const mapApiItemsToReviewSummaryItems = (
   };
 };
 
-const checkProductExistsInDb = async (ASIN: string): Promise<string | null> => {
+const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> => {
   const supabase = await createClient();
 
-  const { data, error } = await supabase
-    .from('amazon_products')
-    .select('id', { count: 'exact' })
-    .eq('asin', ASIN);
+  const { data, error } = await supabase.from('amazon_products').select('*').eq('asin', ASIN);
 
   if (error) {
     console.error('Error checking product existence:', error);
     return null;
   }
 
-  return data[0]?.id || null;
+  return data[0] || null;
 };
 
 const getReviewsDataFromDb = async (
@@ -187,23 +184,23 @@ const Page = async ({ searchParams }: TPageProps) => {
   }
 
   // If product does not exist in database, return not found
-  const productId = await checkProductExistsInDb(params.ASIN);
-  if (!productId) {
+  const product = await checkProductExistsInDb(params.ASIN);
+  if (!product?.id) {
     return notFound();
   }
 
   // Try to get review data from database
-  const { reviews, reviewsSummary } = await getReviewsDataFromDb(params.ASIN, productId);
+  const { reviews, reviewsSummary } = await getReviewsDataFromDb(params.ASIN, product.id);
   if (reviews.length > 0) {
-    return <Reviews reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
+    return <Reviews product={product} reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
   }
 
   // If no review data from database, get review data from Apify API, insert into database, and return data
   const { reviews: apiReviews, reviewsSummary: apiReviewsSummary } = await getReviewsDataFromApi(
     params.ASIN,
-    productId
+    product.id
   );
-  return <Reviews reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />;
+  return <Reviews product={product} reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />;
 };
 
 export default Page;
