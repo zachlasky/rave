@@ -9,7 +9,9 @@ const Header = async () => {
 
   return (
     <div className="border-b border-black h-20 flex justify-between items-center px-4 mb-20">
-      <h1>Header</h1>
+      <span>
+        <b>User:</b> {user?.email}
+      </span>
 
       {user && (
         <form action={logout}>
