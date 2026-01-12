@@ -20,4 +20,21 @@ type TReview = {
   number_of_helpful?: number;
   variation_id?: string;
   profile_path?: string;
+  image_url_list?: string[];
+  variation_list?: string[];
+  video_url_list?: string[];
+  amazon_product_id?: string;
+};
+
+type TReviewSummary = {
+  five_star_percentage: number;
+  four_star_percentage: number;
+  three_star_percentage: number;
+  two_star_percentage: number;
+  one_star_percentage: number;
+  product_rating: string;
+  count_ratings: number;
+  count_reviews: number;
+
+  amazon_product_id?: string;
 };

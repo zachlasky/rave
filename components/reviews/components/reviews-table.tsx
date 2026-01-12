@@ -1,8 +1,8 @@
-type TReviewTableProps = {
-  data: TReview[];
+type TReviewsTableProps = {
+  reviewsData: TReview[];
 };
 
-const ReviewTable = ({ data }: TReviewTableProps) => {
+const ReviewsTable = ({ reviewsData }: TReviewsTableProps) => {
   return (
     <div className="overflow-x-auto">
       <table className="min-w-full divide-y divide-gray-200 border border-gray-200">
@@ -26,13 +26,11 @@ const ReviewTable = ({ data }: TReviewTableProps) => {
           </tr>
         </thead>
         <tbody className="bg-white divide-y divide-gray-200">
-          {data.map((product) => (
-            <tr key={product.id}>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">
-                {product.rating}
-              </td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.title}</td>
-              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{product.text}</td>
+          {reviewsData.map((data) => (
+            <tr key={data.id}>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data.rating}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data.title}</td>
+              <td className="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{data.text}</td>
             </tr>
           ))}
         </tbody>
@@ -41,4 +39,4 @@ const ReviewTable = ({ data }: TReviewTableProps) => {
   );
 };
 
-export { ReviewTable };
+export { ReviewsTable };

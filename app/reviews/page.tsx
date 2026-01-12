@@ -10,6 +10,25 @@ type TPageProps = {
   };
 };
 
+type TStarRating = {
+  percentage: number;
+};
+
+type TApiReviewSummary = {
+  fiveStar: TStarRating;
+  fourStar: TStarRating;
+  threeStar: TStarRating;
+  twoStar: TStarRating;
+  oneStar: TStarRating;
+};
+
+type TApiReviewSummaryItem = {
+  reviewSummary: TApiReviewSummary;
+  productRating: string;
+  countRatings: number;
+  countReviews: number;
+};
+
 type TApiReviewItem = {
   asin: string;
   productTitle: string;
@@ -23,9 +42,12 @@ type TApiReviewItem = {
   numberOfHelpful: number;
   variationId: string;
   profilePath: string;
+  variationList: string[];
+  imageUrlList: string[];
+  videoUrlList: string[];
 };
 
-const mapApiItemsToReviewItems = (items: TApiReviewItem[]): TReview[] => {
+const mapApiItemsToReviewItems = (items: TApiReviewItem[], amazonProductId: string): TReview[] => {
   return items.map((item) => ({
     asin: item.asin,
     product_title: item.productTitle,
@@ -38,39 +60,77 @@ const mapApiItemsToReviewItems = (items: TApiReviewItem[]): TReview[] => {
     user_name: item.userName,
     number_of_helpful: item.numberOfHelpful,
     variation_id: item.variationId,
-    profile_path: item.profilePath
+    profile_path: item.profilePath,
+    variation_list: item.variationList,
+    image_url_list: item.imageUrlList,
+    video_url_list: item.videoUrlList,
+    amazon_product_id: amazonProductId
   }));
 };
 
-const checkProductExistsInDb = async (ASIN: string): Promise<boolean> => {
+const mapApiItemsToReviewSummaryItems = (
+  items: TApiReviewSummaryItem[],
+  amazonProductId: string
+): TReviewSummary => {
+  const firstItem = items[0];
+
+  return {
+    five_star_percentage: firstItem.reviewSummary.fiveStar.percentage,
+    four_star_percentage: firstItem.reviewSummary.fourStar.percentage,
+    three_star_percentage: firstItem.reviewSummary.threeStar.percentage,
+    two_star_percentage: firstItem.reviewSummary.twoStar.percentage,
+    one_star_percentage: firstItem.reviewSummary.oneStar.percentage,
+    product_rating: firstItem.productRating,
+    count_ratings: firstItem.countRatings,
+    count_reviews: firstItem.countReviews,
+    amazon_product_id: amazonProductId
+  };
+};
+
+const checkProductExistsInDb = async (ASIN: string): Promise<string | null> => {
   const supabase = await createClient();
 
-  const { count, error } = await supabase
+  const { data, error } = await supabase
     .from('amazon_products')
-    .select('*', { count: 'exact', head: true }) // head: true only returns count, no data
+    .select('id', { count: 'exact' })
     .eq('asin', ASIN);
 
   if (error) {
     console.error('Error checking product existence:', error);
-    return false;
+    return null;
   }
 
-  return (count || 0) > 0;
+  return data[0]?.id || null;
 };
 
-const getReviewsDataFromDb = async (ASIN: string): Promise<TReview[]> => {
+const getReviewsDataFromDb = async (
+  ASIN: string,
+  productId: string
+): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
   const supabase = await createClient();
 
   const { data, error } = await supabase.from('amazon_reviews').select('*').eq('asin', ASIN);
   if (error) {
     console.error('Error fetching amazon reviews: ', error);
-    return [];
+    return { reviews: [], reviewsSummary: null };
   }
 
-  return data || [];
+  const { data: reviewsSummaryData, error: reviewsSummaryError } = await supabase
+    .from('amazon_reviews_summary')
+    .select('*')
+    .eq('amazon_product_id', productId);
+  if (reviewsSummaryError) {
+    console.error('Error fetching amazon reviews summary: ', reviewsSummaryError);
+    return { reviews: [], reviewsSummary: null };
+  }
+
+  return { reviews: data, reviewsSummary: reviewsSummaryData[0] };
 };
 
-const getReviewsDataFromApi = async (ASIN: string): Promise<TReview[]> => {
+const getReviewsDataFromApi = async (
+  ASIN: string,
+  productId: string
+): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
   const client = new ApifyClient({
     token: process.env.APIFY_API_TOKEN
   });
@@ -91,7 +151,12 @@ const getReviewsDataFromApi = async (ASIN: string): Promise<TReview[]> => {
 
   const run = await client.actor(`${process.env.APIFY_ACTOR_ID}`).call(input);
   const { items } = await client.dataset(run.defaultDatasetId).listItems();
-  const reviewItems = mapApiItemsToReviewItems(items as TApiReviewItem[]);
+
+  const reviewItems = mapApiItemsToReviewItems(items as TApiReviewItem[], productId);
+  const reviewSummaryItems = mapApiItemsToReviewSummaryItems(
+    items as TApiReviewSummaryItem[],
+    productId
+  );
 
   const supabase = await createClient();
 
@@ -99,10 +164,18 @@ const getReviewsDataFromApi = async (ASIN: string): Promise<TReview[]> => {
   // TODO: Insert into reviewsSummary
   if (error) {
     console.error('Error inserting amazon reviews: ', error);
-    return [];
+    return { reviews: [], reviewsSummary: null };
   }
 
-  return reviewItems || [];
+  const { error: reviewSummaryError } = await supabase
+    .from('amazon_reviews_summary')
+    .insert(reviewSummaryItems);
+  if (reviewSummaryError) {
+    console.error('Error inserting amazon review summaries: ', reviewSummaryError);
+    return { reviews: [], reviewsSummary: null };
+  }
+
+  return { reviews: reviewItems, reviewsSummary: reviewSummaryItems };
 };
 
 const Page = async ({ searchParams }: TPageProps) => {
@@ -113,21 +186,24 @@ const Page = async ({ searchParams }: TPageProps) => {
     return notFound();
   }
 
-  // If product does not exist in database, return empty reviews
-  const isProductInDb = await checkProductExistsInDb(params.ASIN);
-  if (!isProductInDb) {
-    return <Reviews data={[]} />;
+  // If product does not exist in database, return not found
+  const productId = await checkProductExistsInDb(params.ASIN);
+  if (!productId) {
+    return notFound();
   }
 
   // Try to get review data from database
-  const dbData = await getReviewsDataFromDb(params.ASIN);
-  if (dbData.length > 0) {
-    return <Reviews data={dbData} />;
+  const { reviews, reviewsSummary } = await getReviewsDataFromDb(params.ASIN, productId);
+  if (reviews.length > 0) {
+    return <Reviews reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
   }
 
-  // If no review data from database, get reviewdata from Apify API, insert into database, and return data
-  const apiData = await getReviewsDataFromApi(params.ASIN);
-  return <Reviews data={apiData} />;
+  // If no review data from database, get review data from Apify API, insert into database, and return data
+  const { reviews: apiReviews, reviewsSummary: apiReviewsSummary } = await getReviewsDataFromApi(
+    params.ASIN,
+    productId
+  );
+  return <Reviews reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />;
 };
 
 export default Page;
