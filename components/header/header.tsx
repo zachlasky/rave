@@ -7,10 +7,23 @@ const Header = async () => {
     data: { user }
   } = await supabase.auth.getUser();
 
+  const { data, error } = await supabase
+    .from('organization_members')
+    .select('*, organizations(name)')
+    .eq('user_id', user?.id);
+  if (error) {
+    console.error('Error fetching organization members: ', error);
+  }
+
   return (
     <div className="border-b border-black h-20 flex justify-between items-center px-4 mb-20">
-      <span>
-        <b>User:</b> {user?.email}
+      <span className="grid">
+        <span>
+          <b>Organization:</b> {data?.[0]?.organizations?.name || ''}
+        </span>
+        <span>
+          <b>User:</b> {user?.email}
+        </span>
       </span>
 
       {user && (
