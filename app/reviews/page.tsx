@@ -101,12 +101,14 @@ const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> =>
 };
 
 const getReviewsDataFromDb = async (
-  ASIN: string,
   productId: string
 ): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from('amazon_reviews').select('*').eq('asin', ASIN);
+  const { data, error } = await supabase
+    .from('amazon_reviews')
+    .select('*')
+    .eq('amazon_product_id', productId);
   if (error) {
     console.error('Error fetching amazon reviews: ', error);
     return { reviews: [], reviewsSummary: null };
@@ -157,19 +159,22 @@ const getReviewsDataFromApi = async (
 
   const supabase = await createClient();
 
-  const { error } = await supabase.from('amazon_reviews').insert(reviewItems);
+  const { error } = await supabase.from('amazon_reviews').upsert(reviewItems, {
+    onConflict: 'review_id',
+    ignoreDuplicates: true
+  });
   // TODO: Insert into reviewsSummary
   if (error) {
     console.error('Error inserting amazon reviews: ', error);
-    return { reviews: [], reviewsSummary: null };
   }
 
   const { error: reviewSummaryError } = await supabase
     .from('amazon_reviews_summary')
-    .insert(reviewSummaryItems);
+    .upsert(reviewSummaryItems, {
+      onConflict: 'amazon_product_id'
+    });
   if (reviewSummaryError) {
     console.error('Error inserting amazon review summaries: ', reviewSummaryError);
-    return { reviews: [], reviewsSummary: null };
   }
 
   return { reviews: reviewItems, reviewsSummary: reviewSummaryItems };
@@ -183,24 +188,28 @@ const Page = async ({ searchParams }: TPageProps) => {
     return notFound();
   }
 
+  const asin = params.ASIN.trim().toUpperCase();
+
   // If product does not exist in database, return not found
-  const product = await checkProductExistsInDb(params.ASIN);
+  const product = await checkProductExistsInDb(asin);
   if (!product?.id) {
     return notFound();
   }
 
   // Try to get review data from database
-  const { reviews, reviewsSummary } = await getReviewsDataFromDb(params.ASIN, product.id);
+  const { reviews, reviewsSummary } = await getReviewsDataFromDb(product.id);
   if (reviews.length > 0) {
     return <Reviews product={product} reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
   }
 
   // If no review data from database, get review data from Apify API, insert into database, and return data
   const { reviews: apiReviews, reviewsSummary: apiReviewsSummary } = await getReviewsDataFromApi(
-    params.ASIN,
+    asin,
     product.id
   );
-  return <Reviews product={product} reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />;
+  return (
+    <Reviews product={product} reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />
+  );
 };
 
 export default Page;
