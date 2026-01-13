@@ -8,7 +8,7 @@ type TProductsProps = {
 const Products = ({ data }: TProductsProps) => {
   return (
     <div>
-      <div className="mt-4">
+      <div className="m-4">
         <ProductForm />
       </div>
 
