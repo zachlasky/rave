@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 
 import { Reviews } from '@/components/reviews/reviews';
 import { createClient } from '@/lib/supabase/server';
+import { summarizeReviews } from '@/lib/services/reviews-analysis';
 
 type TPageProps = {
   searchParams: {
@@ -163,7 +164,6 @@ const getReviewsDataFromApi = async (
     onConflict: 'review_id',
     ignoreDuplicates: true
   });
-  // TODO: Insert into reviewsSummary
   if (error) {
     console.error('Error inserting amazon reviews: ', error);
   }
@@ -199,7 +199,15 @@ const Page = async ({ searchParams }: TPageProps) => {
   // Try to get review data from database
   const { reviews, reviewsSummary } = await getReviewsDataFromDb(product.id);
   if (reviews.length > 0) {
-    return <Reviews product={product} reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
+    const reviewsAnalysis = await summarizeReviews(reviews);
+    return (
+      <Reviews
+        product={product}
+        reviewsData={reviews}
+        reviewsSummaryData={reviewsSummary}
+        reviewsAnalysis={reviewsAnalysis}
+      />
+    );
   }
 
   // If no review data from database, get review data from Apify API, insert into database, and return data
@@ -207,8 +215,14 @@ const Page = async ({ searchParams }: TPageProps) => {
     asin,
     product.id
   );
+  const reviewsAnalysis = await summarizeReviews(apiReviews);
   return (
-    <Reviews product={product} reviewsData={apiReviews} reviewsSummaryData={apiReviewsSummary} />
+    <Reviews
+      product={product}
+      reviewsData={apiReviews}
+      reviewsSummaryData={apiReviewsSummary}
+      reviewsAnalysis={reviewsAnalysis}
+    />
   );
 };
 
