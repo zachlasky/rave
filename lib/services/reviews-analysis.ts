@@ -1,7 +1,7 @@
 import OpenAI from 'openai';
 
 const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
-  const firstReview = reviewsData[0];
+  const firstReview = reviewsData[2];
 
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
@@ -19,6 +19,8 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
       - asin: ${firstReview.asin},
       - amazon_product_id: ${firstReview.amazon_product_id},
       - product_title: ${firstReview.product_title},
+      - review_date: ${firstReview.date},
+      - review_id: ${firstReview.review_id},
       - review_rating: ${firstReview.rating},
       - review_title: ${firstReview.title},
       - review_text: ${firstReview.text},
@@ -74,7 +76,9 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
       Return ONLY valid JSON in the following structure:
       
       {
-        "product_id": "string",
+        "asin": "string",
+        "amazon_product_id": "string",
+        "review_date": "string",
         "review_id": "string",
         "language": "string",
         "dimensions": {
@@ -94,7 +98,6 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
       }
     `
   });
-  
 
   return response.output_text;
 };

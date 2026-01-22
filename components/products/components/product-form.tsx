@@ -1,14 +1,17 @@
 'use client';
 
 import * as Dialog from '@radix-ui/react-dialog';
-import { X, Plus } from 'lucide-react';
+import * as Select from '@radix-ui/react-select';
+import { X, Plus, ChevronDown } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/providers/user-provider';
 
-export const ProductForm = () => {
+import { SelectItem } from './select-item';
+
+const ProductForm = () => {
   const { organization, user } = useUser();
 
   const [open, setOpen] = useState(false);
@@ -22,12 +25,14 @@ export const ProductForm = () => {
     const productLine = formData.get('product_line');
     const variant = formData.get('variant');
     const asin = formData.get('asin');
+    const category = formData.get('category');
 
     const supabase = createClient();
     const { error } = await supabase.from('amazon_products').insert({
       product_line: productLine,
       variant,
       asin,
+      category,
       organization_id: organization?.id,
       created_by: user?.id
     });
@@ -103,6 +108,88 @@ export const ProductForm = () => {
                 required
               />
             </div>
+            <div className="grid grid-cols-4 items-center gap-4">
+              <label htmlFor="category" className="text-right text-sm font-medium">
+                Category
+              </label>
+              <Select.Root name="category" required>
+                <Select.Trigger
+                  id="category"
+                  className="col-span-3 flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-gray-400">
+                  <Select.Value placeholder="Select a category" />
+                  <Select.Icon>
+                    <ChevronDown className="h-4 w-4 opacity-50" />
+                  </Select.Icon>
+                </Select.Trigger>
+                <Select.Portal>
+                  <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border bg-white text-black shadow-md animate-in fade-in-80">
+                    <Select.Viewport className="p-1">
+                      <Select.Group>
+                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                          Ingestible Supplements
+                        </Select.Label>
+                        <SelectItem value="Protein Powder">Protein Powder</SelectItem>
+                        <SelectItem value="Greens / Superfood Powder">
+                          Greens / Superfood Powder
+                        </SelectItem>
+                        <SelectItem value="Vitamins & Minerals">Vitamins & Minerals</SelectItem>
+                        <SelectItem value="Herbal / Botanical Supplement">
+                          Herbal / Botanical Supplement
+                        </SelectItem>
+                        <SelectItem value="Functional Supplement">
+                          Functional Supplement (Energy, Sleep, Focus, etc.)
+                        </SelectItem>
+                      </Select.Group>
+
+                      <Select.Separator className="my-1 h-px bg-gray-100" />
+
+                      <Select.Group>
+                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                          Edibles & Drinks
+                        </Select.Label>
+                        <SelectItem value="Gummies / Chewables">Gummies / Chewables</SelectItem>
+                        <SelectItem value="Functional Beverage">Functional Beverage</SelectItem>
+                        <SelectItem value="Nutrition Bars / Snacks">
+                          Nutrition Bars / Snacks
+                        </SelectItem>
+                      </Select.Group>
+
+                      <Select.Separator className="my-1 h-px bg-gray-100" />
+
+                      <Select.Group>
+                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                          Topical & External Use
+                        </Select.Label>
+                        <SelectItem value="Topical Cream / Lotion">
+                          Topical Cream / Lotion
+                        </SelectItem>
+                        <SelectItem value="Balm / Oil / Salve">Balm / Oil / Salve</SelectItem>
+                      </Select.Group>
+
+                      <Select.Separator className="my-1 h-px bg-gray-100" />
+
+                      <Select.Group>
+                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                          Personal Care
+                        </Select.Label>
+                        <SelectItem value="Skin Care">Skin Care</SelectItem>
+                        <SelectItem value="Oral Care">Oral Care</SelectItem>
+                      </Select.Group>
+
+                      <Select.Separator className="my-1 h-px bg-gray-100" />
+
+                      <Select.Group>
+                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                          Other
+                        </Select.Label>
+                        <SelectItem value="Wellness Accessory">Wellness Accessory</SelectItem>
+                        <SelectItem value="Other / Not Listed">Other / Not Listed</SelectItem>
+                      </Select.Group>
+                    </Select.Viewport>
+                  </Select.Content>
+                </Select.Portal>
+              </Select.Root>
+            </div>
             <div className="flex justify-end pt-4">
               <button
                 type="submit"
@@ -123,3 +210,5 @@ export const ProductForm = () => {
     </Dialog.Root>
   );
 };
+
+export { ProductForm };
