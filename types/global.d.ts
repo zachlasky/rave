@@ -3,6 +3,7 @@ type TProduct = {
   id: string;
   product_line: string;
   variant: string;
+  category: string;
 };
 
 type TReview = {

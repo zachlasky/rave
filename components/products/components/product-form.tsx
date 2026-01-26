@@ -5,6 +5,7 @@ import * as Select from '@radix-ui/react-select';
 import { X, Plus, ChevronDown } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 
+import { CATEGORIES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/providers/user-provider';
@@ -124,67 +125,27 @@ const ProductForm = () => {
                 <Select.Portal>
                   <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border bg-white text-black shadow-md animate-in fade-in-80">
                     <Select.Viewport className="p-1">
-                      <Select.Group>
-                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
-                          Ingestible Supplements
-                        </Select.Label>
-                        <SelectItem value="Protein Powder">Protein Powder</SelectItem>
-                        <SelectItem value="Greens / Superfood Powder">
-                          Greens / Superfood Powder
-                        </SelectItem>
-                        <SelectItem value="Vitamins & Minerals">Vitamins & Minerals</SelectItem>
-                        <SelectItem value="Herbal / Botanical Supplement">
-                          Herbal / Botanical Supplement
-                        </SelectItem>
-                        <SelectItem value="Functional Supplement">
-                          Functional Supplement (Energy, Sleep, Focus, etc.)
-                        </SelectItem>
-                      </Select.Group>
-
-                      <Select.Separator className="my-1 h-px bg-gray-100" />
-
-                      <Select.Group>
-                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
-                          Edibles & Drinks
-                        </Select.Label>
-                        <SelectItem value="Gummies / Chewables">Gummies / Chewables</SelectItem>
-                        <SelectItem value="Functional Beverage">Functional Beverage</SelectItem>
-                        <SelectItem value="Nutrition Bars / Snacks">
-                          Nutrition Bars / Snacks
-                        </SelectItem>
-                      </Select.Group>
-
-                      <Select.Separator className="my-1 h-px bg-gray-100" />
-
-                      <Select.Group>
-                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
-                          Topical & External Use
-                        </Select.Label>
-                        <SelectItem value="Topical Cream / Lotion">
-                          Topical Cream / Lotion
-                        </SelectItem>
-                        <SelectItem value="Balm / Oil / Salve">Balm / Oil / Salve</SelectItem>
-                      </Select.Group>
-
-                      <Select.Separator className="my-1 h-px bg-gray-100" />
-
-                      <Select.Group>
-                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
-                          Personal Care
-                        </Select.Label>
-                        <SelectItem value="Skin Care">Skin Care</SelectItem>
-                        <SelectItem value="Oral Care">Oral Care</SelectItem>
-                      </Select.Group>
-
-                      <Select.Separator className="my-1 h-px bg-gray-100" />
-
-                      <Select.Group>
-                        <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
-                          Other
-                        </Select.Label>
-                        <SelectItem value="Wellness Accessory">Wellness Accessory</SelectItem>
-                        <SelectItem value="Other / Not Listed">Other / Not Listed</SelectItem>
-                      </Select.Group>
+                      {CATEGORIES.map((category, index) => (
+                        <div key={category.group}>
+                          <Select.Group>
+                            <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                              {category.group}
+                            </Select.Label>
+                            {category.items.map((item) => {
+                              const label = typeof item === 'string' ? item : item.label;
+                              const value = typeof item === 'string' ? item : item.label;
+                              return (
+                                <SelectItem key={value} value={value}>
+                                  {label}
+                                </SelectItem>
+                              );
+                            })}
+                          </Select.Group>
+                          {index < CATEGORIES.length - 1 && (
+                            <Select.Separator className="my-1 h-px bg-gray-100" />
+                          )}
+                        </div>
+                      ))}
                     </Select.Viewport>
                   </Select.Content>
                 </Select.Portal>

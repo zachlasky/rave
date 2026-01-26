@@ -4,7 +4,6 @@ import { Reviews } from '@/components/reviews/reviews';
 import { checkProductExistsInDb, getReviewsData } from '@/lib/services/reviews';
 import { summarizeReviews } from '@/lib/services/reviews-analysis';
 
-
 type TPageProps = {
   searchParams: {
     ASIN: string;
@@ -29,8 +28,8 @@ const Page = async ({ searchParams }: TPageProps) => {
 
   // Get reviews data from database or API
   const { reviews, reviewsSummary } = await getReviewsData(asin, product.id);
-  const reviewsAnalysis = await summarizeReviews(reviews);
-  console.log('reviewsAnalysis:', reviewsAnalysis);
+  const reviewsAnalysis = await summarizeReviews(reviews, product);
+  console.log('reviewsAnalysis', reviewsAnalysis);
 
   return (
     <Reviews

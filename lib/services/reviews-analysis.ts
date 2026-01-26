@@ -1,7 +1,20 @@
 import OpenAI from 'openai';
 
-const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
-  const firstReview = reviewsData[2];
+import { CATEGORIES } from '@/lib/constants';
+
+const getDimensions = (product: TProduct) => {
+  const categoryGroup = CATEGORIES.find((group) =>
+    group.items.some((item) => item.label === product.category)
+  );
+  const categoryItem = categoryGroup?.items.find((item) => item.label === product.category);
+  const dimensions = categoryItem?.dimensions || [];
+
+  return dimensions;
+};
+
+const summarizeReviews = async (reviewsData: TReview[], product: TProduct): Promise<string> => {
+  const singleReview = reviewsData[2];
+  const dimensions = getDimensions(product);
 
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
@@ -16,15 +29,15 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
       
       CONTEXT
       Product metadata:
-      - asin: ${firstReview.asin},
-      - amazon_product_id: ${firstReview.amazon_product_id},
-      - product_title: ${firstReview.product_title},
-      - review_date: ${firstReview.date},
-      - review_id: ${firstReview.review_id},
-      - review_rating: ${firstReview.rating},
-      - review_title: ${firstReview.title},
-      - review_text: ${firstReview.text},
-      - users_who_found_review_helpful: ${firstReview.number_of_helpful},
+      - asin: ${singleReview.asin},
+      - amazon_product_id: ${singleReview.amazon_product_id},
+      - product_title: ${singleReview.product_title},
+      - review_date: ${singleReview.date},
+      - review_id: ${singleReview.review_id},
+      - review_rating: ${singleReview.rating},
+      - review_title: ${singleReview.title},
+      - review_text: ${singleReview.text},
+      - users_who_found_review_helpful: ${singleReview.number_of_helpful},
       
       TASK
       Analyze the single review above and score the product across the defined dimensions below.
@@ -57,14 +70,7 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
       - Absence of evidence is NOT neutrality.
       
       DIMENSIONS TO SCORE
-      1) overall_satisfaction
-      2) value_for_money
-      3) quality_and_durability
-      4) usability_and_comfort
-      5) performance_effectiveness
-      6) aesthetics_design
-      7) reliability_consistency
-      8) customer_support_shipping
+      ${dimensions.map((dimension, index) => `${index + 1}) ${dimension}`).join('\n')}
       
       ADDITIONAL OUTPUTS
       - key_positives (max 3)
@@ -82,14 +88,12 @@ const summarizeReviews = async (reviewsData: TReview[]): Promise<string> => {
         "review_id": "string",
         "language": "string",
         "dimensions": {
-          "overall_satisfaction": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "value_for_money": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "quality_and_durability": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "usability_and_comfort": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "performance_effectiveness": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "aesthetics_design": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "reliability_consistency": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] },
-          "customer_support_shipping": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] }
+          ${dimensions
+            .map(
+              (dimension) =>
+                `"${dimension}": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] }`
+            )
+            .join(',\n')}
         },
         "key_positives": ["string"],
         "key_negatives": ["string"],
