@@ -1,3 +1,5 @@
+const DEFAULT_DIMENSIONS = ['Value for Money', 'Packaging', 'Shipping and Fulfillment'];
+
 const CATEGORIES = [
   {
     group: 'Ingestible Supplements',
@@ -5,35 +7,46 @@ const CATEGORIES = [
       {
         label: 'Protein Powder',
         dimensions: [
-          'Taste',
+          ...DEFAULT_DIMENSIONS,
+          'Taste and Flavor',
           'Mixability',
-          'Texture',
-          'Ingredient Quality',
-          'Digestibility',
-          'Value for Money'
+          'Texture and Consistency',
+          'Ingredients',
+          'Digestibility'
         ]
       },
       {
         label: 'Greens / Superfood Powder',
         dimensions: [
-          'Taste',
+          ...DEFAULT_DIMENSIONS,
+          'Taste and Flavor',
           'Mixability',
-          'Ingredient Profile',
-          'Energy & Focus',
-          'Value for Money'
+          'Texture and Consistency',
+          'Ingredients',
+          'Digestibility'
         ]
       },
       {
         label: 'Vitamins & Minerals',
-        dimensions: ['Ease of Swallowing', 'Ingredient Quality', 'Effectiveness', 'Value for Money']
+        dimensions: [
+          ...DEFAULT_DIMENSIONS,
+          'Ease of Swallowing',
+          'Ingredient Quality',
+          'Effectiveness'
+        ]
       },
       {
         label: 'Herbal / Botanical Supplement',
-        dimensions: ['Potency', 'Effectiveness', 'Ingredient Quality', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Potency', 'Effectiveness', 'Ingredient Quality']
       },
       {
         label: 'Functional Supplement',
-        dimensions: ['Effectiveness', 'Onset & Duration', 'Ingredient Quality', 'Value for Money']
+        dimensions: [
+          ...DEFAULT_DIMENSIONS,
+          'Effectiveness',
+          'Onset and Duration',
+          'Ingredient Quality'
+        ]
       }
     ]
   },
@@ -42,15 +55,15 @@ const CATEGORIES = [
     items: [
       {
         label: 'Gummies / Chewables',
-        dimensions: ['Taste', 'Texture', 'Effectiveness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Taste', 'Texture', 'Effectiveness', 'Value for Money']
       },
       {
         label: 'Functional Beverage',
-        dimensions: ['Taste', 'Effectiveness', 'Energy & Focus', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Taste', 'Effectiveness', 'Energy and Focus']
       },
       {
         label: 'Nutrition Bars / Snacks',
-        dimensions: ['Taste', 'Texture', 'Satiety', 'Ingredient Quality', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Taste', 'Texture', 'Satiety', 'Ingredient Quality']
       }
     ]
   },
@@ -60,16 +73,16 @@ const CATEGORIES = [
       {
         label: 'Topical Cream / Lotion',
         dimensions: [
-          'Texture & Consistency',
+          ...DEFAULT_DIMENSIONS,
+          'Texture and Consistency',
           'Absorption',
           'Scent',
-          'Effectiveness',
-          'Value for Money'
+          'Effectiveness'
         ]
       },
       {
         label: 'Balm / Oil / Salve',
-        dimensions: ['Texture', 'Scent', 'Absorption', 'Effectiveness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Texture', 'Scent', 'Absorption', 'Effectiveness']
       }
     ]
   },
@@ -78,11 +91,11 @@ const CATEGORIES = [
     items: [
       {
         label: 'Skin Care',
-        dimensions: ['Effectiveness', 'Scent', 'Texture', 'Skin Feel', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Effectiveness', 'Scent', 'Texture', 'Skin Feel']
       },
       {
         label: 'Oral Care',
-        dimensions: ['Effectiveness', 'Taste & Flavor', 'Freshness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Effectiveness', 'Taste and Flavor', 'Freshness']
       }
     ]
   },
@@ -92,16 +105,16 @@ const CATEGORIES = [
       {
         label: 'Wellness Accessory',
         dimensions: [
+          ...DEFAULT_DIMENSIONS,
           'Build Quality',
           'Ease of Use',
           'Effectiveness',
-          'Durability',
-          'Value for Money'
+          'Durability'
         ]
       },
       {
         label: 'Other / Not Listed',
-        dimensions: ['Quality', 'Effectiveness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Quality', 'Effectiveness', 'Value for Money']
       }
     ]
   }
