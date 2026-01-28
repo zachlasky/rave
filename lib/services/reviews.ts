@@ -95,7 +95,7 @@ const getReviewsDataFromDb = async (
   }
 
   const { data: reviewsSummaryData, error: reviewsSummaryError } = await supabase
-    .from('amazon_reviews_summaries')
+    .from('amazon_review_summaries')
     .select('*')
     .eq('amazon_product_id', productId);
   if (reviewsSummaryError) {
@@ -148,7 +148,7 @@ const getReviewsDataFromApi = async (
   }
 
   const { error: reviewSummaryError } = await supabase
-    .from('amazon_reviews_summaries')
+    .from('amazon_review_summaries')
     .upsert(reviewSummaryItems, {
       onConflict: 'amazon_product_id'
     });
