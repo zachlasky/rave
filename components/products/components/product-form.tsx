@@ -5,14 +5,17 @@ import * as Select from '@radix-ui/react-select';
 import { X, Plus, ChevronDown } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 
-import { CATEGORIES } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/providers/user-provider';
 
 import { SelectItem } from './select-item';
 
-const ProductForm = () => {
+type TProductFormProps = {
+  categoriesData: GroupedCategory[];
+};
+
+const ProductForm = ({ categoriesData }: TProductFormProps) => {
   const { organization, user } = useUser();
 
   const [open, setOpen] = useState(false);
@@ -125,23 +128,21 @@ const ProductForm = () => {
                 <Select.Portal>
                   <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border bg-white text-black shadow-md animate-in fade-in-80">
                     <Select.Viewport className="p-1">
-                      {CATEGORIES.map((category, index) => (
+                      {categoriesData.map((category, index) => (
                         <div key={category.group}>
                           <Select.Group>
                             <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
                               {category.group}
                             </Select.Label>
                             {category.items.map((item) => {
-                              const label = typeof item === 'string' ? item : item.label;
-                              const value = typeof item === 'string' ? item : item.label;
                               return (
-                                <SelectItem key={value} value={value}>
-                                  {label}
+                                <SelectItem key={item} value={item}>
+                                  {item}
                                 </SelectItem>
                               );
                             })}
                           </Select.Group>
-                          {index < CATEGORIES.length - 1 && (
+                          {index < categoriesData.length - 1 && (
                             <Select.Separator className="my-1 h-px bg-gray-100" />
                           )}
                         </div>

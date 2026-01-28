@@ -2,18 +2,19 @@ import { ProductForm } from './components/product-form';
 import { ProductsTable } from './components/products-table';
 
 type TProductsProps = {
-  data: TProduct[];
+  categoriesData: GroupedCategory[];
+  productsData: TProduct[];
 };
 
-const Products = ({ data }: TProductsProps) => {
+const Products = ({ categoriesData, productsData }: TProductsProps) => {
   return (
     <div>
       <div className="m-4">
-        <ProductForm />
+        <ProductForm categoriesData={categoriesData} />
       </div>
 
       <div className="mt-4">
-        <ProductsTable data={data} />
+        <ProductsTable data={productsData} />
       </div>
     </div>
   );

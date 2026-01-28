@@ -6,6 +6,17 @@ type TProduct = {
   category: string;
 };
 
+type TCategory = {
+  id: string;
+  group: string;
+  name: string;
+};
+
+type GroupedCategory = {
+  group: string;
+  items: string[];
+};
+
 type TReview = {
   asin: string;
   title: string;

@@ -32,12 +32,26 @@ const CATEGORIES = [
           ...DEFAULT_DIMENSIONS,
           'Ease of Swallowing',
           'Ingredient Quality',
-          'Effectiveness'
+          'Effectiveness',
+          'Taste and Flavor',
+          'Texture and Consistency',
+          'Ingredients',
+          'Digestibility'
         ]
       },
       {
         label: 'Herbal / Botanical Supplement',
-        dimensions: [...DEFAULT_DIMENSIONS, 'Potency', 'Effectiveness', 'Ingredient Quality']
+        dimensions: [
+          ...DEFAULT_DIMENSIONS,
+          'Potency',
+          'Effectiveness',
+          'Ingredient Quality',
+          'Purity and Sourcing',
+          'Onset and Duration',
+          'Digestibility',
+          'Ease of Swallowing',
+          'Ingredients'
+        ]
       },
       {
         label: 'Functional Supplement',
@@ -45,7 +59,13 @@ const CATEGORIES = [
           ...DEFAULT_DIMENSIONS,
           'Effectiveness',
           'Onset and Duration',
-          'Ingredient Quality'
+          'Ingredient Quality',
+          'Potency',
+          'Taste and Flavor',
+          'Digestibility',
+          'Side Effects',
+          'Ingredients',
+          'Ease of Use'
         ]
       }
     ]
@@ -55,7 +75,7 @@ const CATEGORIES = [
     items: [
       {
         label: 'Gummies / Chewables',
-        dimensions: [...DEFAULT_DIMENSIONS, 'Taste', 'Texture', 'Effectiveness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Taste', 'Texture', 'Effectiveness']
       },
       {
         label: 'Functional Beverage',
@@ -82,7 +102,13 @@ const CATEGORIES = [
       },
       {
         label: 'Balm / Oil / Salve',
-        dimensions: [...DEFAULT_DIMENSIONS, 'Texture', 'Scent', 'Absorption', 'Effectiveness']
+        dimensions: [
+          ...DEFAULT_DIMENSIONS,
+          'Texture and Consistency',
+          'Absorption',
+          'Scent',
+          'Effectiveness'
+        ]
       }
     ]
   },
@@ -114,7 +140,7 @@ const CATEGORIES = [
       },
       {
         label: 'Other / Not Listed',
-        dimensions: [...DEFAULT_DIMENSIONS, 'Quality', 'Effectiveness', 'Value for Money']
+        dimensions: [...DEFAULT_DIMENSIONS, 'Quality', 'Effectiveness']
       }
     ]
   }

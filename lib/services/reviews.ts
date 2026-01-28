@@ -95,7 +95,7 @@ const getReviewsDataFromDb = async (
   }
 
   const { data: reviewsSummaryData, error: reviewsSummaryError } = await supabase
-    .from('amazon_reviews_summary')
+    .from('amazon_reviews_summaries')
     .select('*')
     .eq('amazon_product_id', productId);
   if (reviewsSummaryError) {
@@ -148,7 +148,7 @@ const getReviewsDataFromApi = async (
   }
 
   const { error: reviewSummaryError } = await supabase
-    .from('amazon_reviews_summary')
+    .from('amazon_reviews_summaries')
     .upsert(reviewSummaryItems, {
       onConflict: 'amazon_product_id'
     });
@@ -173,15 +173,16 @@ const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> =>
   return data[0] || null;
 };
 
-const getReviewsData = async(asin: string, productId: string): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
+const getReviewsData = async (
+  asin: string,
+  productId: string
+): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
   const dbReviewsData = await getReviewsDataFromDb(productId);
   if (dbReviewsData?.reviews?.length > 0) {
     return dbReviewsData;
   }
 
   return await getReviewsDataFromApi(asin, productId);
-}
-
-
+};
 
 export { checkProductExistsInDb, getReviewsData };
