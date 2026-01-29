@@ -1,17 +1,5 @@
 import OpenAI from 'openai';
 
-import { CATEGORIES } from '@/lib/constants';
-
-// const getDimensions = (product: TProduct) => {
-//   const categoryGroup = CATEGORIES.find((group) =>
-//     group.items.some((item) => item.label === product.category)
-//   );
-//   const categoryItem = categoryGroup?.items.find((item) => item.label === product.category);
-//   const dimensions = categoryItem?.dimensions || [];
-
-//   return dimensions;
-// };
-
 type TSummarizeReviewProps = {
   review: TReview;
   dimensions: TDimension[];
