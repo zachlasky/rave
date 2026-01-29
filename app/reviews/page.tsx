@@ -2,7 +2,6 @@ import { notFound } from 'next/navigation';
 
 import { Reviews } from '@/components/reviews/reviews';
 import { checkProductExistsInDb, getReviewsData } from '@/lib/services/reviews';
-import { summarizeReviews } from '@/lib/services/reviews-analysis';
 
 type TPageProps = {
   searchParams: {
@@ -28,16 +27,8 @@ const Page = async ({ searchParams }: TPageProps) => {
 
   // Get reviews data from database or API
   const { reviews, reviewsSummary } = await getReviewsData(asin, product.id);
-  const reviewsAnalysis = await summarizeReviews(reviews, product);
 
-  return (
-    <Reviews
-      product={product}
-      reviewsData={reviews}
-      reviewsSummaryData={reviewsSummary}
-      reviewsAnalysis={reviewsAnalysis}
-    />
-  );
+  return <Reviews product={product} reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
 };
 
 export default Page;

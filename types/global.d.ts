@@ -3,7 +3,8 @@ type TProduct = {
   id: string;
   product_line: string;
   variant: string;
-  category: string;
+
+  product_category_id?: string;
 };
 
 type TCategory = {
@@ -12,9 +13,14 @@ type TCategory = {
   name: string;
 };
 
+type TDimension = {
+  id: string;
+  name: string;
+};
+
 type GroupedCategory = {
   group: string;
-  items: string[];
+  items: { id: string; name: string }[];
 };
 
 type TReview = {

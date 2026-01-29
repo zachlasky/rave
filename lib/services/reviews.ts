@@ -163,14 +163,29 @@ const getReviewsDataFromApi = async (
 const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> => {
   const supabase = await createClient();
 
-  const { data, error } = await supabase.from('amazon_products').select('*').eq('asin', ASIN);
+  const { data, error } = await supabase
+    .from('amazon_products')
+    .select('asin, id, product_line, variant, product_categories (name)')
+    .eq('asin', ASIN);
 
   if (error) {
     console.error('Error checking product existence:', error);
     return null;
   }
 
-  return data[0] || null;
+  const row = data?.[0];
+  if (!row) return null;
+
+  const pc = row.product_categories as { name: string } | { name: string }[] | null;
+  const categoryName = Array.isArray(pc) ? pc[0]?.name : pc?.name;
+
+  return {
+    asin: row.asin,
+    id: row.id,
+    product_line: row.product_line,
+    variant: row.variant,
+    category: categoryName ?? ''
+  };
 };
 
 const getReviewsData = async (

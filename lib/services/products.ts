@@ -5,7 +5,7 @@ const groupCategoriesByGroup = (categories: TCategory[]): GroupedCategory[] => {
   const groupedMap = new Map<string, GroupedCategory>();
 
   categories.forEach((category) => {
-    const { group, name } = category;
+    const { group, name, id } = category;
 
     if (!groupedMap.has(group)) {
       groupedMap.set(group, {
@@ -15,7 +15,7 @@ const groupCategoriesByGroup = (categories: TCategory[]): GroupedCategory[] => {
     }
 
     const groupEntry = groupedMap.get(group)!;
-    groupEntry.items.push(name);
+    groupEntry.items.push({ id, name });
   });
 
   return Array.from(groupedMap.values());
@@ -40,7 +40,7 @@ const getProductsData = async (): Promise<TProduct[]> => {
 
   const { data, error } = await supabase
     .from('amazon_products')
-    .select('asin, id, product_line, variant, category');
+    .select('asin, id, product_line, variant');
   if (error) {
     console.error('Error fetching products: ', error);
     return [];

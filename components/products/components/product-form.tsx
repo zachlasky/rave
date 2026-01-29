@@ -29,15 +29,15 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
     const productLine = formData.get('product_line');
     const variant = formData.get('variant');
     const asin = formData.get('asin');
-    const category = formData.get('category');
+    const categoryId = formData.get('category');
 
     const supabase = createClient();
     const { error } = await supabase.from('amazon_products').insert({
       product_line: productLine,
       variant,
       asin,
-      category,
       organization_id: organization?.id,
+      product_category_id: categoryId,
       created_by: user?.id
     });
     if (error) {
@@ -136,8 +136,8 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
                             </Select.Label>
                             {category.items.map((item) => {
                               return (
-                                <SelectItem key={item} value={item}>
-                                  {item}
+                                <SelectItem key={item.id} value={item.id}>
+                                  {item.name}
                                 </SelectItem>
                               );
                             })}
