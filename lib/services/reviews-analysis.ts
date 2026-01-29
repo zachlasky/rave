@@ -13,7 +13,7 @@ const getDimensions = (product: TProduct) => {
 };
 
 const summarizeReviews = async (reviewsData: TReview[], product: TProduct): Promise<string> => {
-  const singleReview = reviewsData[2];
+  const singleReview = reviewsData[4];
   const dimensions = getDimensions(product);
 
   const client = new OpenAI({
@@ -75,12 +75,11 @@ const summarizeReviews = async (reviewsData: TReview[], product: TProduct): Prom
       ADDITIONAL OUTPUTS
       - key_positives (max 3)
       - key_negatives (max 3)
-      - spam_or_low_signal (boolean)
+      - is_spam_or_low_signal (boolean)
       - notes (short, optional)
       
       OUTPUT FORMAT (STRICT)
       Return ONLY valid JSON in the following structure:
-      
       {
         "asin": "string",
         "amazon_product_id": "string",
@@ -91,13 +90,13 @@ const summarizeReviews = async (reviewsData: TReview[], product: TProduct): Prom
           ${dimensions
             .map(
               (dimension) =>
-                `"${dimension}": { "score": 0, "confidence": 0.0, "evidence": ["string"], "reasons": ["string"] }`
+                `"${dimension}": { "score": <number 0-10 or null>, "confidence": <number 0.0-1.0>, "evidence": ["string"], "reasons": ["string"] }`
             )
             .join(',\n')}
         },
         "key_positives": ["string"],
         "key_negatives": ["string"],
-        "spam_or_low_signal": false,
+        "is_spam_or_low_signal": <boolean>,
         "notes": "string"
       }
     `
