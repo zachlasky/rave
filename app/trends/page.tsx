@@ -16,7 +16,7 @@ const getAiAnalysis = async (
   reviews: TReview[],
   dimensions: TDimension[]
 ): Promise<TReviewAnalysis[]> => {
-  reviews = reviews.slice(0, 1);
+  // reviews = reviews.slice(0, 1);
   const aiSummaries = await Promise.all(
     reviews.map((review) => summarizeReview({ review, dimensions }))
   );
@@ -98,7 +98,7 @@ const Page = async ({ searchParams }: TPageProps) => {
 
   const [reviews, dimensions] = await Promise.all([getReviews(asin), getDimensions(categoryId)]);
 
-  // const aiSummaries = await getAiAnalysis(reviews, dimensions);
+  const aiSummaries = await getAiAnalysis(reviews, dimensions);
 
   return <div>hi</div>;
 };

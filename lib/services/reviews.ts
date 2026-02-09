@@ -188,6 +188,7 @@ const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> =>
   };
 };
 
+// TODO: Reviews from API will be a CRON job and we will only grab reviews from db in the UI
 const getReviewsData = async (
   asin: string,
   productId: string
