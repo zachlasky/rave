@@ -184,7 +184,7 @@ const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> =>
     id: row.id,
     product_line: row.product_line,
     variant: row.variant,
-    category: categoryName ?? ''
+    product_category_id: categoryName ?? ''
   };
 };
 

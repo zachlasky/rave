@@ -5,7 +5,10 @@ type TSummarizeReviewProps = {
   dimensions: TDimension[];
 };
 
-const summarizeReview = async ({ review, dimensions }: TSummarizeReviewProps): Promise<string> => {
+const summarizeReview = async ({
+  review,
+  dimensions
+}: TSummarizeReviewProps): Promise<TReviewAnalysis> => {
   const client = new OpenAI({
     apiKey: process.env.OPENAI_API_KEY
   });
@@ -92,7 +95,7 @@ const summarizeReview = async ({ review, dimensions }: TSummarizeReviewProps): P
     `
   });
 
-  return response.output_text;
+  return JSON.parse(response.output_text);
 };
 
 export { summarizeReview };

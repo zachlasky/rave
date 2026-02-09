@@ -56,3 +56,19 @@ type TReviewSummary = {
 
   amazon_product_id?: string;
 };
+
+type TReviewAnalysis = {
+  asin: string;
+  amazon_product_id: string;
+  review_date: string;
+  review_id: string;
+  language: string;
+  dimensions: Record<
+    string,
+    { score: number | null; confidence: number; evidence: string[]; reasons: string[] }
+  >;
+  key_positives: string[];
+  key_negatives: string[];
+  is_spam_or_low_signal: boolean;
+  notes: string;
+};

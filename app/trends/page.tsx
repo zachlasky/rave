@@ -3,6 +3,7 @@
 
 import { notFound } from 'next/navigation';
 
+import { summarizeReview } from '@/lib/services/reviews-analysis';
 import { createClient } from '@/lib/supabase/server';
 
 type TPageProps = {
@@ -11,21 +12,61 @@ type TPageProps = {
   };
 };
 
-const getDimensions = async (categoryId: string): Promise<string[]> => {
+const getAiAnalysis = async (
+  reviews: TReview[],
+  dimensions: TDimension[]
+): Promise<TReviewAnalysis[]> => {
+  reviews = reviews.slice(0, 1);
+  const aiSummaries = await Promise.all(
+    reviews.map((review) => summarizeReview({ review, dimensions }))
+  );
+
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('amazon_review_analysis').upsert(aiSummaries, {
+    onConflict: 'review_id'
+  });
+  if (error) {
+    console.error('Error inserting amazon review analysis: ', error);
+  }
+
+  return data ?? [];
+};
+
+const getReviews = async (asin: string): Promise<TReview[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase.from('amazon_reviews').select('*').eq('asin', asin);
+  if (error) {
+    console.error('Error fetching reviews: ', error);
+    return [];
+  }
+
+  return data;
+};
+
+const getDimensions = async (categoryId: string): Promise<TDimension[]> => {
   const supabase = await createClient();
   const { data, error } = await supabase
-    .from('product_category_dimensions')
-    .select('*')
+    .from('product_categories_dimensions')
+    .select(
+      `
+      id,
+      product_category_id,
+      dimension_id,
+      dimensions (id, name)
+    `
+    )
     .eq('product_category_id', categoryId);
   if (error) {
     console.error('Error fetching dimensions: ', error);
     return [];
   }
 
-  return data.map((dimension) => dimension.name);
+  return data.map((dimension) => ({
+    id: dimension.dimension_id,
+    name: dimension.dimensions?.name ?? ''
+  }));
 };
 
-// TODO: Get reviews here as well
 const getCategory = async (asin: string): Promise<string | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -51,13 +92,13 @@ const Page = async ({ searchParams }: TPageProps) => {
   const asin = params.ASIN.trim().toUpperCase();
 
   const categoryId = await getCategory(asin);
-  console.log('categoryId', categoryId);
   if (!categoryId) {
     return notFound();
   }
 
-  const dimensions = await getDimensions(categoryId);
-  console.log('dimensions', dimensions);
+  const [reviews, dimensions] = await Promise.all([getReviews(asin), getDimensions(categoryId)]);
+
+  // const aiSummaries = await getAiAnalysis(reviews, dimensions);
 
   return <div>hi</div>;
 };
