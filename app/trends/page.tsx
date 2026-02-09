@@ -3,13 +3,26 @@
 
 import { notFound } from 'next/navigation';
 
+import { Trends } from '@/components/trends/trends';
 import { summarizeReview } from '@/lib/services/reviews-analysis';
 import { createClient } from '@/lib/supabase/server';
+import { reviewAnalysisData } from '@/mocks/review-analysis';
 
 type TPageProps = {
   searchParams: {
     ASIN: string;
   };
+};
+
+const mapReviewAnalysisData = (reviewAnalysisData: any[]): TReviewAnalysis[] => {
+  const mappedReviewAnalysisData = reviewAnalysisData.map((reviewAnalysis) => ({
+    ...reviewAnalysis,
+    dimensions: JSON.parse(reviewAnalysis.dimensions),
+    key_positives: JSON.parse(reviewAnalysis.key_positives),
+    key_negatives: JSON.parse(reviewAnalysis.key_negatives)
+  }));
+
+  return mappedReviewAnalysisData;
 };
 
 const getAiAnalysis = async (
@@ -98,9 +111,11 @@ const Page = async ({ searchParams }: TPageProps) => {
 
   const [reviews, dimensions] = await Promise.all([getReviews(asin), getDimensions(categoryId)]);
 
-  const aiSummaries = await getAiAnalysis(reviews, dimensions);
+  // const aiSummaries = await getAiAnalysis(reviews, dimensions);
 
-  return <div>hi</div>;
+  const mappedReviewAnalysisData = mapReviewAnalysisData(reviewAnalysisData);
+
+  return <Trends reviewAnalysisData={mappedReviewAnalysisData} />;
 };
 
 export default Page;

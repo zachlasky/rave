@@ -83,7 +83,7 @@ const summarizeReview = async ({
           ${dimensions
             .map(
               (dimension) =>
-                `"${dimension.id}": { "score": <number 0-10 or null>, "confidence": <number 0.0-1.0>, "evidence": ["string"], "reasons": ["string"] }`
+                `{ id: "${dimension.id}", "name": "${dimension.name}", "score": <number 0-10 or null>, "confidence": <number 0.0-1.0>, "evidence": ["string"], "reasons": ["string"] }`
             )
             .join(',\n')}
         },

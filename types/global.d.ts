@@ -63,10 +63,14 @@ type TReviewAnalysis = {
   review_date: string;
   review_id: string;
   language: string;
-  dimensions: Record<
-    string,
-    { score: number | null; confidence: number; evidence: string[]; reasons: string[] }
-  >;
+  dimensions: {
+    id: string;
+    name: string;
+    score: number | null;
+    confidence: number;
+    evidence: string[];
+    reasons: string[];
+  }[];
   key_positives: string[];
   key_negatives: string[];
   is_spam_or_low_signal: boolean;
