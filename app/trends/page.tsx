@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation';
 import { Trends } from '@/components/trends/trends';
 import { summarizeReview } from '@/lib/services/reviews-analysis';
 import { createClient } from '@/lib/supabase/server';
+import { normalizeReviewDate } from '@/lib/utils';
 import { reviewAnalysisData } from '@/mocks/review-analysis';
 
 type TPageProps = {
@@ -14,15 +15,36 @@ type TPageProps = {
   };
 };
 
-const mapReviewAnalysisData = (reviewAnalysisData: any[]): TReviewAnalysis[] => {
-  const mappedReviewAnalysisData = reviewAnalysisData.map((reviewAnalysis) => ({
-    ...reviewAnalysis,
-    dimensions: JSON.parse(reviewAnalysis.dimensions),
-    key_positives: JSON.parse(reviewAnalysis.key_positives),
-    key_negatives: JSON.parse(reviewAnalysis.key_negatives)
+const mapReviewAnalysisData = (
+  reviewAnalysisData: { dimensions: string; review_date: string }[]
+): Record<string, { name: string; score: number | null }[]> => {
+  const normalizedData = reviewAnalysisData.map((reviewAnalysis) => ({
+    dimensions: JSON.parse(reviewAnalysis.dimensions) as { name: string; score: number }[],
+    review_date: normalizeReviewDate(reviewAnalysis.review_date)
   }));
 
-  return mappedReviewAnalysisData;
+  const allDimensionNames = [
+    ...new Set(normalizedData.flatMap((ra) => ra.dimensions.map((d) => d.name)))
+  ].sort();
+
+  const byDimension: Record<string, { name: string; score: number | null }[]> = {};
+  allDimensionNames.forEach((name) => {
+    byDimension[name] = [];
+  });
+
+  normalizedData.forEach((reviewAnalysis) => {
+    const scoreByDimension = Object.fromEntries(
+      reviewAnalysis.dimensions.map((d) => [d.name, d.score ?? null])
+    );
+    allDimensionNames.forEach((dimensionName) => {
+      byDimension[dimensionName].push({
+        name: reviewAnalysis.review_date,
+        score: scoreByDimension[dimensionName] ?? null
+      });
+    });
+  });
+
+  return byDimension;
 };
 
 const getAiAnalysis = async (
