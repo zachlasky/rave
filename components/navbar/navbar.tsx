@@ -9,6 +9,9 @@ const Navbar = () => {
       <li className="text-blue-500 underline">
         <Link href="/products">Products</Link>
       </li>
+      <li className="text-blue-500 underline">
+        <Link href="/trends">Trends</Link>
+      </li>
     </ul>
   );
 };
