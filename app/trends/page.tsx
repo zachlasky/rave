@@ -1,6 +1,3 @@
-// TODO: Make call to ai, and display here in a graph
-// TODO: MOVE the ai call to a background job once we are deployed to a server
-
 import { notFound } from 'next/navigation';
 
 import { Trends } from '@/components/trends/trends';
