@@ -1,155 +1,261 @@
-const ALL_DIMENSIONS = [
-  { id: '7021d1f3-b3af-4cbc-bf31-dbce7c71f458', name: 'Value for Money' },
-  { id: '08b56c79-e70b-45e0-a6dd-ba2e3780534c', name: 'Texture' },
-  { id: 'feecbfbc-32fa-4034-a93a-298efcaf0f4c', name: 'Absorption' },
-  { id: '500d4812-8294-4d8f-97cf-966e6b3a920a', name: 'Scent' },
-  { id: '9643d429-000c-47c5-8be9-9985d2ea7105', name: 'Packaging' },
-  { id: '30d645b1-b5bd-4250-b7f2-89f258547207', name: 'Effectiveness' }
-];
+/**
+ * Mock review analysis: 4 entries per month for 2025.
+ * Each entry has all 6 dimensions; scores vary so trend graphs show variance.
+ */
 
-type DimensionPayload = {
-  id: string;
-  name: string;
-  score: number;
-  reasons: string[];
-  evidence: string[];
-  confidence: number;
-};
-
-const OTHER_DIMENSION_PAYLOADS: Omit<DimensionPayload, 'name'>[] = [
+const reviewAnalysisData = [
+  // January 2025
   {
-    id: '08b56c79-e70b-45e0-a6dd-ba2e3780534c',
-    score: 8,
-    reasons: ['smooth glide'],
-    evidence: ['non-greasy'],
-    confidence: 0.75
+    review_date: 'January 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":5,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
   },
   {
-    id: 'feecbfbc-32fa-4034-a93a-298efcaf0f4c',
-    score: 9,
-    reasons: ['absorbs well'],
-    evidence: ['no residue'],
-    confidence: 0.9
+    review_date: 'January 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":5,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
   },
   {
-    id: '500d4812-8294-4d8f-97cf-966e6b3a920a',
-    score: 7,
-    reasons: ['pleasant'],
-    evidence: ['natural oils'],
-    confidence: 0.8
+    review_date: 'January 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":5,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
   },
   {
-    id: '9643d429-000c-47c5-8be9-9985d2ea7105',
-    score: 8,
-    reasons: ['pump bottle'],
-    evidence: ['easy application'],
-    confidence: 0.8
+    review_date: 'January 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":5,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // February 2025
+  {
+    review_date: 'February 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
   },
   {
-    id: '30d645b1-b5bd-4250-b7f2-89f258547207',
-    score: 9,
-    reasons: ['effective'],
-    evidence: ['post-workout recovery'],
-    confidence: 0.9
+    review_date: 'February 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'February 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'February 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // March 2025
+  {
+    review_date: 'March 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'March 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'March 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'March 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // April 2025
+  {
+    review_date: 'April 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'April 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'April 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'April 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // May 2025
+  {
+    review_date: 'May 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'May 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'May 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":9,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'May 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":10,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // June 2025 (peak)
+  {
+    review_date: 'June 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'June 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":9,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":10,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":9,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'June 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":9,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":10,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'June 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":9,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":10,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":9,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // July 2025
+  {
+    review_date: 'July 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'July 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":9,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'July 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":8,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'July 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":8,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // August 2025
+  {
+    review_date: 'August 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'August 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":9,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'August 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":9,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'August 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // September 2025
+  {
+    review_date: 'September 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'September 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'September 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":8,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'September 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // October 2025
+  {
+    review_date: 'October 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'October 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'October 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'October 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // November 2025
+  {
+    review_date: 'November 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":5,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":6,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":5,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'November 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'November 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":5,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":6,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":5,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'November 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":6,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  // December 2025
+  {
+    review_date: 'December 1, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'December 2, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":7,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":7,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'December 3, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":7,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":8,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":6,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
+  },
+  {
+    review_date: 'December 4, 2025',
+    dimensions:
+      '[{"id":"7021d1f3-b3af-4cbc-bf31-dbce7c71f458","name":"Value for Money","score":6,"reasons":["fair price"],"evidence":["excellent value"],"confidence":0.8},{"id":"08b56c79-e70b-45e0-a6dd-ba2e3780534c","name":"Texture","score":7,"reasons":["smooth glide"],"evidence":["non-greasy"],"confidence":0.75},{"id":"feecbfbc-32fa-4034-a93a-298efcaf0f4c","name":"Absorption","score":8,"reasons":["absorbs well"],"evidence":["no residue"],"confidence":0.9},{"id":"500d4812-8294-4d8f-97cf-966e6b3a920a","name":"Scent","score":7,"reasons":["pleasant"],"evidence":["natural oils"],"confidence":0.8},{"id":"9643d429-000c-47c5-8be9-9985d2ea7105","name":"Packaging","score":7,"reasons":["pump bottle"],"evidence":["easy application"],"confidence":0.8},{"id":"30d645b1-b5bd-4250-b7f2-89f258547207","name":"Effectiveness","score":8,"reasons":["effective"],"evidence":["post-workout recovery"],"confidence":0.9}]'
   }
 ];
-
-const MONTH_NAMES = [
-  'January',
-  'February',
-  'March',
-  'April',
-  'May',
-  'June',
-  'July',
-  'August',
-  'September',
-  'October',
-  'November',
-  'December'
-];
-
-function formatReviewDate(date: Date, useReviewedPrefix: boolean): string {
-  const month = MONTH_NAMES[date.getMonth()];
-  const day = date.getDate();
-  const year = date.getFullYear();
-  const base = `${month} ${day}, ${year}`;
-  return useReviewedPrefix ? `Reviewed in the United States on ${base}` : base;
-}
-
-/** Simple deterministic "hash" so score variance varies by date, not by index. */
-function dateSeed(date: Date): number {
-  return date.getFullYear() * 372 + date.getMonth() * 31 + date.getDate();
-}
-
-function generateRawReviewAnalysisData(
-  count: number
-): { review_date: string; dimensions: string }[] {
-  const start = new Date(2025, 0, 1);
-  const end = new Date(2025, 11, 30);
-  const result: { review_date: string; dimensions: string }[] = [];
-
-  for (let i = 0; i < count; i++) {
-    const dayOffset = (i / count) * (end.getTime() - start.getTime());
-    const date = new Date(start.getTime() + dayOffset);
-    const useReviewedPrefix = i % 3 === 0;
-    const review_date = formatReviewDate(date, useReviewedPrefix);
-
-    const monthProgress = (date.getTime() - start.getTime()) / (end.getTime() - start.getTime());
-    const trend = Math.floor(monthProgress * 2.5);
-    const noise = dateSeed(date) % 2;
-    const valueForMoneyScore = 5 + Math.min(2, trend + noise);
-    const valueForMoney: DimensionPayload = {
-      id: ALL_DIMENSIONS[0].id,
-      name: 'Value for Money',
-      score: valueForMoneyScore,
-      reasons: ['fair price'],
-      evidence: ['excellent value'],
-      confidence: 0.8
-    };
-
-    const otherIndex = i % OTHER_DIMENSION_PAYLOADS.length;
-    const other = OTHER_DIMENSION_PAYLOADS[otherIndex];
-    const otherScoreDelta = (dateSeed(date) % 3) - 1;
-    const otherScore = Math.max(1, Math.min(10, other.score + otherScoreDelta));
-    const otherDimension: DimensionPayload = {
-      ...other,
-      name: ALL_DIMENSIONS[otherIndex + 1].name,
-      score: otherScore
-    };
-
-    const dimensions = JSON.stringify([valueForMoney, otherDimension]);
-    result.push({ review_date, dimensions });
-  }
-
-  return result;
-}
-
-function expandToAllDimensions(
-  raw: { review_date: string; dimensions: string }[]
-): { review_date: string; dimensions: string }[] {
-  return raw.map((item) => {
-    const parsed = JSON.parse(item.dimensions) as DimensionPayload[];
-    const byName = Object.fromEntries(parsed.map((d) => [d.name, d]));
-    const dimensions = ALL_DIMENSIONS.map((dim) => {
-      const found = byName[dim.name];
-      if (found) return found;
-      return {
-        id: dim.id,
-        name: dim.name,
-        score: null,
-        reasons: [],
-        evidence: [],
-        confidence: null
-      };
-    });
-    return {
-      review_date: item.review_date,
-      dimensions: JSON.stringify(dimensions)
-    };
-  });
-}
-
-const reviewAnalysisData = expandToAllDimensions(generateRawReviewAnalysisData(1000));
 
 export { reviewAnalysisData };
