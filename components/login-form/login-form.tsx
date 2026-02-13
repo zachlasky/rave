@@ -9,7 +9,6 @@ const LoginForm = () => {
   const [message, setMessage] = useState('');
 
   const handleSubmit = async (email: string) => {
-    console.log('SITE URL:', process.env.NEXT_PUBLIC_SITE_URL);
     const result = await login(email);
     if (result.error) {
       setMessage(`Error sending login link: ${result.error}`);
