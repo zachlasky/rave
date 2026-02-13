@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server';
 import { redirect } from 'next/navigation';
 
 const login = async (email: string) => {
+  console.log('SITE URL:', process.env.NEXT_PUBLIC_SITE_URL);
   const supabase = await createClient();
 
   const { error } = await supabase.auth.signInWithOtp({
