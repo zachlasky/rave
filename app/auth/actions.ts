@@ -1,20 +1,16 @@
 'use server';
 
 import { createClient } from '@/lib/supabase/server';
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 
 const login = async (email: string) => {
   const supabase = await createClient();
 
-  // Get origin safely on the server
-  const origin = (await headers()).get('origin');
-
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: {
       shouldCreateUser: false,
-      emailRedirectTo: `${origin}/auth/confirm`
+      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/confirm`
     }
   });
 
