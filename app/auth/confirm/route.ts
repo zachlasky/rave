@@ -12,7 +12,7 @@ export async function GET(request: NextRequest) {
     const supabase = await createClient();
     const { error } = await supabase.auth.exchangeCodeForSession(code);
     if (!error) {
-      return NextResponse.redirect(new URL(`/${next.slice(1)}`, request.url));
+      return NextResponse.redirect(new URL(`/${next.slice(1)}`, process.env.NEXT_PUBLIC_SITE_URL));
     }
   }
 
@@ -25,10 +25,10 @@ export async function GET(request: NextRequest) {
       type
     });
     if (!error) {
-      return NextResponse.redirect(new URL(`/${next.slice(1)}`, request.url));
+      return NextResponse.redirect(new URL(`/${next.slice(1)}`, process.env.NEXT_PUBLIC_SITE_URL));
     }
   }
 
   // redirect the user to an error page with some instructions
-  return NextResponse.redirect(new URL('/error', request.url));
+  return NextResponse.redirect(new URL('/error', process.env.NEXT_PUBLIC_SITE_URL));
 }
