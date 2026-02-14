@@ -1,7 +1,7 @@
 import { ApifyClient } from 'apify-client';
 
-import { getProductsData } from '@/lib/services/products';
-import { createClient } from '@/lib/supabase/server';
+import { getProductsData } from '../lib/services/products';
+import { createClient } from '../lib/supabase/server';
 
 type TStarRating = {
   percentage: number;
