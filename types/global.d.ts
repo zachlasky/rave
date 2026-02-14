@@ -42,6 +42,7 @@ type TReview = {
   variation_list?: string[];
   video_url_list?: string[];
   amazon_product_id?: string;
+  analysis_status?: string;
 };
 
 type TReviewSummary = {

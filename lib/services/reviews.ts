@@ -57,7 +57,8 @@ const mapApiItemsToReviewItems = (items: TApiReviewItem[], amazonProductId: stri
     variation_list: item.variationList,
     image_url_list: item.imageUrlList,
     video_url_list: item.videoUrlList,
-    amazon_product_id: amazonProductId
+    amazon_product_id: amazonProductId,
+    analysis_status: 'pending'
   }));
 };
 
