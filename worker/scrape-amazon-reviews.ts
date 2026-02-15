@@ -72,8 +72,6 @@ type TApiReviewItem = {
   videoUrlList: string[];
 };
 
-const supabase = await createClient();
-
 const mapApiItemsToReviewSummaryItems = (
   items: TApiReviewSummaryItem[],
   amazonProductId: string
@@ -146,6 +144,8 @@ const getReviewsDataFromApifyAPI = async (
     productId
   );
 
+  const supabase = await createClient();
+
   const { error } = await supabase.from('amazon_reviews').upsert(reviewItems, {
     onConflict: 'review_id',
     ignoreDuplicates: true
@@ -167,6 +167,8 @@ const getReviewsDataFromApifyAPI = async (
 };
 
 const getProductsData = async (): Promise<{ asin: string; id: string }[]> => {
+  const supabase = await createClient();
+
   const { data, error } = await supabase.from('amazon_products').select('asin, id');
   if (error) {
     console.error('Error fetching products: ', error);
