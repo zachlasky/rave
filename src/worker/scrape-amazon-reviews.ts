@@ -1,6 +1,9 @@
 import { ApifyClient } from 'apify-client';
+import dotenv from 'dotenv';
 
-import { createWorkerSupabaseClient } from '../lib/supabase';
+import { createWorkerSupabaseClient } from '../lib/supabase.js';
+
+dotenv.config({ path: '.env.local' });
 
 type TReview = {
   asin: string;
