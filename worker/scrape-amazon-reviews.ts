@@ -177,12 +177,21 @@ const getProductsData = async (): Promise<{ asin: string; id: string }[]> => {
 };
 
 // Run the worker on all products and insert reviews and reviews summary into the database
-const data = await getProductsData();
-if (!data.length) {
-  console.error('No products found');
-  process.exit(1);
+async function run() {
+  const products = await getProductsData();
+  if (!products.length) throw new Error('No products found');
+
+  for (const product of products) {
+    await getReviewsDataFromApifyAPI(product.asin, product.id);
+  }
 }
-data.forEach(async (product) => {
-  const reviews = await getReviewsDataFromApifyAPI(product.asin, product.id);
-  console.log(reviews);
-});
+
+run()
+  .then(() => {
+    console.log('Worker completed successfully');
+    process.exit(0);
+  })
+  .catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });

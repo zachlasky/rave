@@ -7,8 +7,13 @@
     "moduleResolution": "Node",
     "target": "ES2020",
     "isolatedModules": false,
-    "jsx": "react-jsx"
+    "forceConsistentCasingInFileNames": true
   },
-  "include": ["worker/**/*.ts", "lib/**/*.ts"],
+  "include": [
+    "worker/**/*.ts",
+    "lib/**/*.ts",
+    "**/*.d.ts",
+    "types/**/*.ts"
+  ],
   "exclude": ["node_modules", ".next"]
 }
