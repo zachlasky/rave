@@ -1,0 +1,1 @@
+A standalone Node.js and TypeScript background worker for scraping product reviews, storing them in Supabase, and performing AI-based review analysis. Designed to run as scheduled cron jobs, independent from the main Next.js app.
