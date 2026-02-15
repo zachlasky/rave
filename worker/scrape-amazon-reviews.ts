@@ -1,6 +1,5 @@
 import { ApifyClient } from 'apify-client';
 
-import { getProductsData } from '../lib/services/products';
 import { createClient } from '../lib/supabase/server';
 
 type TReview = {
@@ -72,6 +71,8 @@ type TApiReviewItem = {
   imageUrlList: string[];
   videoUrlList: string[];
 };
+
+const supabase = await createClient();
 
 const mapApiItemsToReviewSummaryItems = (
   items: TApiReviewSummaryItem[],
@@ -145,8 +146,6 @@ const getReviewsDataFromApifyAPI = async (
     productId
   );
 
-  const supabase = await createClient();
-
   const { error } = await supabase.from('amazon_reviews').upsert(reviewItems, {
     onConflict: 'review_id',
     ignoreDuplicates: true
@@ -167,8 +166,22 @@ const getReviewsDataFromApifyAPI = async (
   return { reviews: reviewItems, reviewsSummary: reviewSummaryItems };
 };
 
+const getProductsData = async (): Promise<{ asin: string; id: string }[]> => {
+  const { data, error } = await supabase.from('amazon_products').select('asin, id');
+  if (error) {
+    console.error('Error fetching products: ', error);
+    return [];
+  }
+
+  return data;
+};
+
 // Run the worker on all products and insert reviews and reviews summary into the database
 const data = await getProductsData();
+if (!data.length) {
+  console.error('No products found');
+  process.exit(1);
+}
 data.forEach(async (product) => {
   const reviews = await getReviewsDataFromApifyAPI(product.asin, product.id);
   console.log(reviews);
