@@ -1,43 +1,5 @@
 import { createClient } from '@/lib/supabase/server';
 
-// Types specific to the API response
-type TStarRating = {
-  percentage: number;
-};
-
-type TApiReviewSummary = {
-  fiveStar: TStarRating;
-  fourStar: TStarRating;
-  threeStar: TStarRating;
-  twoStar: TStarRating;
-  oneStar: TStarRating;
-};
-
-type TApiReviewSummaryItem = {
-  reviewSummary: TApiReviewSummary;
-  productRating: string;
-  countRatings: number;
-  countReviews: number;
-};
-
-type TApiReviewItem = {
-  asin: string;
-  productTitle: string;
-  currentPage: number;
-  reviewId: string;
-  text: string;
-  date: string;
-  rating: number;
-  title: string;
-  userName: string;
-  numberOfHelpful: number;
-  variationId: string;
-  profilePath: string;
-  variationList: string[];
-  imageUrlList: string[];
-  videoUrlList: string[];
-};
-
 // Helper functions (kept internal to this file)
 
 const getReviewsDataFromDb = async (
@@ -67,6 +29,7 @@ const getReviewsDataFromDb = async (
 };
 
 // Exported Services
+
 const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> => {
   const supabase = await createClient();
 
