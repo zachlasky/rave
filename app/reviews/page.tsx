@@ -26,7 +26,7 @@ const Page = async ({ searchParams }: TPageProps) => {
   }
 
   // Get reviews data from database or API
-  const { reviews, reviewsSummary } = await getReviewsData(asin, product.id);
+  const { reviews, reviewsSummary } = await getReviewsData(product.id);
 
   return <Reviews product={product} reviewsData={reviews} reviewsSummaryData={reviewsSummary} />;
 };

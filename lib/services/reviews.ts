@@ -1,4 +1,3 @@
-import { ApifyClient } from 'apify-client';
 import { createClient } from '@/lib/supabase/server';
 
 // Types specific to the API response
@@ -40,46 +39,6 @@ type TApiReviewItem = {
 };
 
 // Helper functions (kept internal to this file)
-const mapApiItemsToReviewItems = (items: TApiReviewItem[], amazonProductId: string): TReview[] => {
-  return items.map((item) => ({
-    asin: item.asin,
-    product_title: item.productTitle,
-    current_page: item.currentPage,
-    review_id: item.reviewId,
-    text: item.text,
-    date: item.date,
-    rating: item.rating,
-    title: item.title,
-    user_name: item.userName,
-    number_of_helpful: item.numberOfHelpful,
-    variation_id: item.variationId,
-    profile_path: item.profilePath,
-    variation_list: item.variationList,
-    image_url_list: item.imageUrlList,
-    video_url_list: item.videoUrlList,
-    amazon_product_id: amazonProductId,
-    analysis_status: 'pending'
-  }));
-};
-
-const mapApiItemsToReviewSummaryItems = (
-  items: TApiReviewSummaryItem[],
-  amazonProductId: string
-): TReviewSummary => {
-  const firstItem = items[0];
-
-  return {
-    five_star_percentage: firstItem.reviewSummary.fiveStar.percentage,
-    four_star_percentage: firstItem.reviewSummary.fourStar.percentage,
-    three_star_percentage: firstItem.reviewSummary.threeStar.percentage,
-    two_star_percentage: firstItem.reviewSummary.twoStar.percentage,
-    one_star_percentage: firstItem.reviewSummary.oneStar.percentage,
-    product_rating: firstItem.productRating,
-    count_ratings: firstItem.countRatings,
-    count_reviews: firstItem.countReviews,
-    amazon_product_id: amazonProductId
-  };
-};
 
 const getReviewsDataFromDb = async (
   productId: string
@@ -105,59 +64,6 @@ const getReviewsDataFromDb = async (
   }
 
   return { reviews: data, reviewsSummary: reviewsSummaryData[0] };
-};
-
-const getReviewsDataFromApi = async (
-  ASIN: string,
-  productId: string
-): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
-  const client = new ApifyClient({
-    token: process.env.APIFY_API_TOKEN
-  });
-
-  const input = {
-    input: [
-      {
-        asin: ASIN,
-        domainCode: 'com',
-        sortBy: 'recent',
-        maxPages: 1,
-        reviewerType: 'all_reviews',
-        formatType: 'current_format',
-        mediaType: 'all_contents'
-      }
-    ]
-  };
-
-  const run = await client.actor(`${process.env.APIFY_ACTOR_ID}`).call(input);
-  const { items } = await client.dataset(run.defaultDatasetId).listItems();
-
-  const reviewItems = mapApiItemsToReviewItems(items as TApiReviewItem[], productId);
-  const reviewSummaryItems = mapApiItemsToReviewSummaryItems(
-    items as TApiReviewSummaryItem[],
-    productId
-  );
-
-  const supabase = await createClient();
-
-  const { error } = await supabase.from('amazon_reviews').upsert(reviewItems, {
-    onConflict: 'review_id',
-    ignoreDuplicates: true
-  });
-  if (error) {
-    console.error('Error inserting amazon reviews: ', error);
-  }
-
-  const { error: reviewSummaryError } = await supabase
-    .from('amazon_review_summaries')
-    .upsert(reviewSummaryItems, {
-      onConflict: 'amazon_product_id'
-    });
-  if (reviewSummaryError) {
-    console.error('Error inserting amazon review summaries: ', reviewSummaryError);
-  }
-
-  return { reviews: reviewItems, reviewsSummary: reviewSummaryItems };
 };
 
 // Exported Services
@@ -189,9 +95,7 @@ const checkProductExistsInDb = async (ASIN: string): Promise<TProduct | null> =>
   };
 };
 
-// TODO: Reviews from API will be a CRON job and we will only grab reviews from db in the UI
 const getReviewsData = async (
-  asin: string,
   productId: string
 ): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
   const dbReviewsData = await getReviewsDataFromDb(productId);
@@ -199,7 +103,7 @@ const getReviewsData = async (
     return dbReviewsData;
   }
 
-  return await getReviewsDataFromApi(asin, productId);
+  return { reviews: [], reviewsSummary: null };
 };
 
 export { checkProductExistsInDb, getReviewsData };
