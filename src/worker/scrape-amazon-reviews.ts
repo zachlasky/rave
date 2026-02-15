@@ -3,6 +3,7 @@ import dotenv from 'dotenv';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
 
+// When testing locally, load environment variables from .env.local file
 dotenv.config({ path: '.env.local' });
 
 type TReview = {
