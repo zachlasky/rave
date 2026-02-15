@@ -87,9 +87,13 @@ type TApiReviewItem = {
 
 dotenv.config({ path: '.env.local' });
 
-const BATCH_SIZE = 100; // Number of products to scrape per batch
 const CONCURRENCY = 10; // Number of products to scrape concurrently
-const MAX_PAGES = 1; // Maximum number of pages (10 Amazon reviews per page) to scrape per product. Can't exceed 10 (100 reviews).
+const BATCH_SIZE = process.env.REVIEW_SCRAPE_BATCH_SIZE
+  ? parseInt(process.env.REVIEW_SCRAPE_BATCH_SIZE, 10) || 10
+  : 10; // Number of products to scrape per batch
+const MAX_PAGES = process.env.REVIEW_SCRAPE_MAX_PAGES
+  ? parseInt(process.env.REVIEW_SCRAPE_MAX_PAGES, 10) || 1
+  : 1; // Maximum number of pages (10 Amazon reviews per page) to scrape per product. Can't exceed 10 (100 reviews).
 
 // --- Utility functions ---
 
