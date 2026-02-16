@@ -180,6 +180,12 @@ async function analyzeReview({
     apiKey: process.env.OPENAI_API_KEY
   });
 
+  // Cap review text to reduce input tokens for very long reviews
+  const reviewText =
+    typeof review.text === 'string' && review.text.length > 1500
+      ? review.text.slice(0, 1500) + '...'
+      : review.text;
+
   const response = await client.responses.create({
     model: 'gpt-5-nano',
     input: `
@@ -196,7 +202,7 @@ async function analyzeReview({
       - review_id: ${review.review_id},
       - review_rating: ${review.rating},
       - review_title: ${review.title},
-      - review_text: ${review.text},
+      - review_text: ${reviewText},
       - users_who_found_review_helpful: ${review.number_of_helpful},
       
       TASK
@@ -205,8 +211,8 @@ async function analyzeReview({
       For EACH dimension:
       - Assign a numeric score from 0 to 10 OR null if there is insufficient evidence.
       - Assign a confidence score from 0.0 to 1.0.
-      - Provide 1–3 short evidence snippets copied verbatim from the review (max 25 words each).
-      - Provide short reasons explaining why the score was assigned.
+      - Provide 1 short evidence snippet copied verbatim from the review (max 15 words).
+      - Provide one short reason explaining why the score was assigned.
       
       If the review does NOT clearly mention or imply a dimension:
       - Set "score" to null
@@ -233,10 +239,10 @@ async function analyzeReview({
       ${dimensions.map((dimension, index) => `${index + 1}) ${dimension.name}`).join('\n')}
       
       ADDITIONAL OUTPUTS
-      - key_positives (max 3)
-      - key_negatives (max 3)
+      - key_positives (max 2)
+      - key_negatives (max 2)
       - is_spam_or_low_signal (boolean)
-      - notes (short, optional)
+      - notes (one short line or omit if empty)
       
       OUTPUT FORMAT (STRICT)
       Return ONLY valid JSON in the following structure:
@@ -246,14 +252,14 @@ async function analyzeReview({
         "review_date": "string",
         "review_id": "string",
         "language": "string",
-        "dimensions": {
+        "dimensions": [
           ${dimensions
             .map(
               (dimension) =>
-                `{ id: "${dimension.id}", "name": "${dimension.name}", "score": <number 0-10 or null>, "confidence": <number 0.0-1.0>, "evidence": ["string"], "reasons": ["string"] }`
+                `{ "id": "${dimension.id}", "name": "${dimension.name}", "score": <number 0-10 or null>, "confidence": <number 0.0-1.0>, "evidence": ["string"], "reasons": ["string"] }`
             )
             .join(',\n')}
-        },
+        ],
         "key_positives": ["string"],
         "key_negatives": ["string"],
         "is_spam_or_low_signal": <boolean>,
