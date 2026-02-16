@@ -9,7 +9,6 @@
 import OpenAI from 'openai';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
-import { CONCURRENCY } from '../lib/review-worker-config.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
 import type { TReview } from '../types/amazon-review-types.js';
@@ -48,6 +47,8 @@ type TReviewAnalysis = {
 
 // --- Config ---
 
+// Number of reviews to analyze concurrently
+const CONCURRENCY = 20;
 // Number of reviews to analyze per batch
 const BATCH_SIZE = process.env.REVIEW_ANALYZE_BATCH_SIZE
   ? parseInt(process.env.REVIEW_ANALYZE_BATCH_SIZE, 10) || 100

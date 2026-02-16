@@ -9,7 +9,6 @@
 import { ApifyClient } from 'apify-client';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
-import { CONCURRENCY } from '../lib/review-worker-config.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
 import type { TReview } from '../types/amazon-review-types.js';
@@ -67,12 +66,16 @@ type TApiReviewItem = {
 
 // --- Config (dotenv loaded via ../lib/review-worker-config.js) ---
 
+// Number of products to scrape concurrently
+const CONCURRENCY = 20;
+// Number of products to scrape per batch
 const BATCH_SIZE = process.env.REVIEW_SCRAPE_BATCH_SIZE
   ? parseInt(process.env.REVIEW_SCRAPE_BATCH_SIZE, 10) || 10
-  : 10; // Number of products to scrape per batch
+  : 10;
+// Max pages per product (10 reviews per page). Can't exceed 10 (100 reviews).
 const MAX_PAGES = process.env.REVIEW_SCRAPE_MAX_PAGES
   ? parseInt(process.env.REVIEW_SCRAPE_MAX_PAGES, 10) || 1
-  : 1; // Max pages per product (10 reviews per page). Can't exceed 10 (100 reviews).
+  : 1;
 
 // --- Utility functions ---
 
