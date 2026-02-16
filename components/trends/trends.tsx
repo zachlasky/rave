@@ -14,21 +14,6 @@ type TTrendsProps = {
   reviewAnalysisData: Record<string, { name: string; score: number | null }[]>;
 };
 
-const monthNames = [
-  'Jan',
-  'Feb',
-  'Mar',
-  'Apr',
-  'May',
-  'Jun',
-  'Jul',
-  'Aug',
-  'Sep',
-  'Oct',
-  'Nov',
-  'Dec'
-];
-
 const CHART_COLORS = [
   '#8884d8',
   '#82ca9d',
@@ -41,44 +26,16 @@ const CHART_COLORS = [
   '#ffb347'
 ];
 
-const getDataForDimension = (
-  dimensionData: { name: string; score: number | null }[]
-): { name: string; score: number | null }[] => {
-  const byMonth = new Map<string, { sum: number; count: number }>();
-
-  dimensionData.forEach(({ name, score }) => {
-    if (score == null) return;
-    const date = new Date(name);
-    const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    const existing = byMonth.get(key);
-    if (existing) {
-      existing.sum += score;
-      existing.count += 1;
-    } else {
-      byMonth.set(key, { sum: score, count: 1 });
-    }
-  });
-
-  const years = Array.from(new Set(dimensionData.map(({ name }) => new Date(name).getFullYear())));
-  const minYear = years.length ? Math.min(...years) : new Date().getFullYear();
-  const maxYear = years.length ? Math.max(...years) : new Date().getFullYear();
-
-  const result: { name: string; score: number | null }[] = [];
-  for (let year = minYear; year <= maxYear; year++) {
-    for (let month = 1; month <= 12; month++) {
-      const key = `${year}-${String(month).padStart(2, '0')}`;
-      const data = byMonth.get(key);
-      result.push({
-        name: `${monthNames[month - 1]} ${year}`,
-        score: data ? Math.round((data.sum / data.count) * 10) / 10 : null
-      });
-    }
-  }
-  return result;
-};
-
 const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
   const dimensions = Object.entries(reviewAnalysisData);
+
+  if (dimensions.length === 0) {
+    return (
+      <div className="text-muted-foreground text-sm py-8">
+        No review analysis data yet for this product.
+      </div>
+    );
+  }
 
   return (
     <div className="flex flex-col gap-8 w-full">
@@ -89,7 +46,7 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
             <h3 className="text-sm font-medium text-muted-foreground mb-2">{dimensionName}</h3>
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart
-                data={getDataForDimension(dimensionData)}
+                data={dimensionData}
                 margin={{
                   top: 10,
                   right: 30,
@@ -100,7 +57,15 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
                 <XAxis dataKey="name" />
                 <YAxis domain={[0, 10]} />
                 <Tooltip />
-                <Area type="monotone" dataKey="score" stroke={color} fill={color} />
+                <Area
+                  type="monotone"
+                  dataKey="score"
+                  stroke={color}
+                  fill={color}
+                  connectNulls
+                  dot={{ r: 4, fill: color }}
+                  activeDot={{ r: 6 }}
+                />
               </AreaChart>
             </ResponsiveContainer>
           </div>
