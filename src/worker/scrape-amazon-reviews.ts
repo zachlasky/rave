@@ -67,7 +67,7 @@ type TApiReviewItem = {
 // --- Config (dotenv loaded via ../lib/review-worker-config.js) ---
 
 // Number of products to scrape concurrently
-const CONCURRENCY = 20;
+const CONCURRENCY = 10;
 // Number of products to scrape per batch
 const BATCH_SIZE = process.env.REVIEW_SCRAPE_BATCH_SIZE
   ? parseInt(process.env.REVIEW_SCRAPE_BATCH_SIZE, 10) || 10
