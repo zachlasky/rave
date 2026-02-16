@@ -7,32 +7,18 @@
  */
 
 import { ApifyClient } from 'apify-client';
-import dotenv from 'dotenv';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
+import {
+  CONCURRENCY,
+  SCRAPE_BATCH_SIZE as BATCH_SIZE,
+  SCRAPE_MAX_PAGES as MAX_PAGES
+} from '../lib/review-worker-config.js';
+import { processWithConcurrency, retry } from '../lib/worker-utils.js';
+
+import type { TReview } from '../types/amazon-review-types.js';
 
 // --- Types (Apify + DB shapes) ---
-
-type TReview = {
-  asin: string;
-  title: string;
-  text: string;
-  rating: number;
-  id?: string;
-  product_title?: string;
-  current_page?: number;
-  review_id?: string;
-  date?: string;
-  user_name?: string;
-  number_of_helpful?: number;
-  variation_id?: string;
-  profile_path?: string;
-  image_url_list?: string[];
-  variation_list?: string[];
-  video_url_list?: string[];
-  amazon_product_id?: string;
-  analysis_status?: string;
-};
 
 type TReviewSummary = {
   five_star_percentage: number;
@@ -83,30 +69,7 @@ type TApiReviewItem = {
   videoUrlList: string[];
 };
 
-// --- Config ---
-
-dotenv.config({ path: '.env.local' });
-
-const CONCURRENCY = 10; // Number of products to scrape concurrently
-const BATCH_SIZE = process.env.REVIEW_SCRAPE_BATCH_SIZE
-  ? parseInt(process.env.REVIEW_SCRAPE_BATCH_SIZE, 10) || 10
-  : 10; // Number of products to scrape per batch
-const MAX_PAGES = process.env.REVIEW_SCRAPE_MAX_PAGES
-  ? parseInt(process.env.REVIEW_SCRAPE_MAX_PAGES, 10) || 1
-  : 1; // Maximum number of pages (10 Amazon reviews per page) to scrape per product. Can't exceed 10 (100 reviews).
-
-// --- Utility functions ---
-
-/** Retries a promise-returning function with exponential backoff. Used for Apify + DB calls. */
-async function retry<T>(fn: () => Promise<T>, retries = 3, delay = 1000): Promise<T> {
-  try {
-    return await fn();
-  } catch (err) {
-    if (retries === 0) throw err;
-    await new Promise((res) => setTimeout(res, delay));
-    return retry(fn, retries - 1, delay * 2);
-  }
-}
+// --- Config (see ../lib/review-worker-config.js for shared constants) ---
 
 /** Returns the start of today in UTC. */
 function getStartOfTodayUTC(): string {
@@ -262,21 +225,6 @@ const setLastSyncedAt = async (productIds: string[]): Promise<void> => {
     .in('id', productIds);
   if (error) console.error('Error updating last_synced_at: ', error);
 };
-
-/** Runs `fn` on items in chunks of size `concurrency` so we don't overload Apify/DB. */
-async function processWithConcurrency<T, R>(
-  items: T[],
-  concurrency: number,
-  fn: (item: T) => Promise<R>
-): Promise<R[]> {
-  const results: R[] = [];
-  for (let i = 0; i < items.length; i += concurrency) {
-    const chunk = items.slice(i, i + concurrency);
-    const chunkResults = await Promise.all(chunk.map(fn));
-    results.push(...chunkResults);
-  }
-  return results;
-}
 
 // --- Entry: one batch per cron run ---
 
