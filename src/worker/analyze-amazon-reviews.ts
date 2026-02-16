@@ -48,7 +48,7 @@ type TReviewAnalysis = {
 // --- Config ---
 
 // Number of reviews to analyze concurrently
-const CONCURRENCY = 20;
+const CONCURRENCY = 30;
 // Number of reviews to analyze per batch
 const BATCH_SIZE = process.env.REVIEW_ANALYZE_BATCH_SIZE
   ? parseInt(process.env.REVIEW_ANALYZE_BATCH_SIZE, 10) || 100
