@@ -9,11 +9,7 @@
 import { ApifyClient } from 'apify-client';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
-import {
-  CONCURRENCY,
-  SCRAPE_BATCH_SIZE as BATCH_SIZE,
-  SCRAPE_MAX_PAGES as MAX_PAGES
-} from '../lib/review-worker-config.js';
+import { CONCURRENCY } from '../lib/review-worker-config.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
 import type { TReview } from '../types/amazon-review-types.js';
@@ -69,7 +65,16 @@ type TApiReviewItem = {
   videoUrlList: string[];
 };
 
-// --- Config (see ../lib/review-worker-config.js for shared constants) ---
+// --- Config (dotenv loaded via ../lib/review-worker-config.js) ---
+
+const BATCH_SIZE = process.env.REVIEW_SCRAPE_BATCH_SIZE
+  ? parseInt(process.env.REVIEW_SCRAPE_BATCH_SIZE, 10) || 10
+  : 10; // Number of products to scrape per batch
+const MAX_PAGES = process.env.REVIEW_SCRAPE_MAX_PAGES
+  ? parseInt(process.env.REVIEW_SCRAPE_MAX_PAGES, 10) || 1
+  : 1; // Max pages per product (10 reviews per page). Can't exceed 10 (100 reviews).
+
+// --- Utility functions ---
 
 /** Returns the start of today in UTC. */
 function getStartOfTodayUTC(): string {
@@ -158,21 +163,25 @@ async function fetchReviewsFromApify(
   return { reviewItems, reviewSummary };
 }
 
-/** Saves reviews and review summary for one product to Supabase (upserts: insert or update on conflict). */
-async function saveReviewsAndSummary(
-  reviewItems: TReview[],
-  reviewSummary: TReviewSummary
+/** Upserts all reviews and all summaries in one batch (fewer DB round-trips than per-product saves). */
+async function saveReviewsAndSummariesBatch(
+  allReviewItems: TReview[],
+  allSummaries: TReviewSummary[]
 ): Promise<void> {
   const supabase = createWorkerSupabaseClient();
 
   const [reviewsResult, summaryResult] = await Promise.all([
-    supabase.from('amazon_reviews').upsert(reviewItems, {
-      onConflict: 'review_id',
-      ignoreDuplicates: true
-    }),
-    supabase.from('amazon_review_summaries').upsert(reviewSummary, {
-      onConflict: 'amazon_product_id'
-    })
+    allReviewItems.length > 0
+      ? supabase.from('amazon_reviews').upsert(allReviewItems, {
+          onConflict: 'review_id',
+          ignoreDuplicates: true
+        })
+      : { error: null },
+    allSummaries.length > 0
+      ? supabase.from('amazon_review_summaries').upsert(allSummaries, {
+          onConflict: 'amazon_product_id'
+        })
+      : { error: null }
   ]);
 
   if (reviewsResult.error) {
@@ -184,16 +193,15 @@ async function saveReviewsAndSummary(
 }
 
 /**
- * Fetches recent reviews for one product from Apify, then upserts into amazon_reviews
- * and amazon_review_summaries. Call this inside retry() for transient failures.
+ * Fetches recent reviews for one product from Apify (no DB write). Call inside retry() for transient failures.
+ * Writes are batched in run() to reduce DB round-trips.
  */
 const getReviewsDataFromApifyAPI = async (
   ASIN: string,
   productId: string
-): Promise<{ reviews: TReview[]; reviewsSummary: TReviewSummary | null }> => {
+): Promise<{ reviews: TReview[]; reviewSummary: TReviewSummary | null }> => {
   const { reviewItems, reviewSummary } = await fetchReviewsFromApify(ASIN, productId);
-  await saveReviewsAndSummary(reviewItems, reviewSummary);
-  return { reviews: reviewItems, reviewsSummary: reviewSummary };
+  return { reviews: reviewItems, reviewSummary };
 };
 
 // --- Batch selection (stalest first via last_synced_at on amazon_products table) ---
@@ -237,26 +245,35 @@ async function run() {
     return;
   }
 
-  // 2. Process each product with concurrency; retry each one (exponential backoff), then track success/failure
+  // 2. Process each product with concurrency (fetch from Apify only; no DB write per product)
+  type ScrapeResult = { reviews: TReview[]; reviewSummary: TReviewSummary | null } | null;
   const results = await processWithConcurrency(
     products,
     CONCURRENCY,
-    async (product): Promise<boolean> => {
+    async (product): Promise<ScrapeResult> => {
       try {
-        await retry(() => getReviewsDataFromApifyAPI(product.asin, product.id));
-        return true;
+        return await retry(() => getReviewsDataFromApifyAPI(product.asin, product.id));
       } catch (err) {
         console.error(`Failed to scrape reviews for product ${product.id} (${product.asin}):`, err);
-        return false;
+        return null;
       }
     }
   );
 
-  // 3. Only advance last_synced_at for products we successfully synced (failed ones stay "due")
-  const processed = results.filter(Boolean).length;
-  const failed = results.length - processed;
-  const successfulIds = products.filter((_, i) => results[i]).map((p) => p.id);
+  // 3. Batch upsert all reviews and summaries in one go (fewer DB round-trips)
+  const successful = results.filter(
+    (r): r is { reviews: TReview[]; reviewSummary: TReviewSummary | null } => r !== null
+  );
+  const allReviewItems = successful.flatMap((r) => r.reviews);
+  const allSummaries = successful
+    .map((r) => r.reviewSummary)
+    .filter((s): s is TReviewSummary => s !== null);
+  await saveReviewsAndSummariesBatch(allReviewItems, allSummaries);
 
+  // 4. Only advance last_synced_at for products we successfully synced (failed ones stay "due")
+  const processed = successful.length;
+  const failed = results.length - processed;
+  const successfulIds = products.filter((_, i) => results[i] !== null).map((p) => p.id);
   await setLastSyncedAt(successfulIds);
 
   console.log(

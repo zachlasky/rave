@@ -9,7 +9,7 @@
 import OpenAI from 'openai';
 
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
-import { CONCURRENCY, SCRAPE_BATCH_SIZE, SCRAPE_MAX_PAGES } from '../lib/review-worker-config.js';
+import { CONCURRENCY } from '../lib/review-worker-config.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
 import type { TReview } from '../types/amazon-review-types.js';
@@ -46,11 +46,12 @@ type TReviewAnalysis = {
   notes: string;
 };
 
-// --- Config (see ../lib/review-worker-config.js for shared constants) ---
+// --- Config ---
 
-const REVIEWS_PER_PAGE = 10; // Amazon reviews per page when scraping (for formula below)
-// Match scrape run size: SCRAPE_BATCH_SIZE × SCRAPE_MAX_PAGES × REVIEWS_PER_PAGE
-const BATCH_SIZE = SCRAPE_BATCH_SIZE * SCRAPE_MAX_PAGES * REVIEWS_PER_PAGE;
+// Number of reviews to analyze per batch
+const BATCH_SIZE = process.env.REVIEW_ANALYZE_BATCH_SIZE
+  ? parseInt(process.env.REVIEW_ANALYZE_BATCH_SIZE, 10) || 100
+  : 100;
 
 // --- Batch selection (reviews where analysis_status is not 'complete') ---
 
@@ -140,6 +141,32 @@ const getCategory = async (asin: string): Promise<string | null> => {
   const category = Array.isArray(categories) ? categories[0] : categories;
   return (category as { id: string } | null)?.id ?? null;
 };
+
+/** Prefetches category and dimensions for all unique ASINs in the batch (one DB round per ASIN/category instead of per review). */
+async function prefetchCategoriesAndDimensions(reviews: TReview[]): Promise<{
+  asinToCategory: Map<string, string | null>;
+  categoryToDimensions: Map<string, TDimension[]>;
+}> {
+  const uniqueAsins = [...new Set(reviews.map((r) => r.asin))];
+  const asinToCategory = new Map<string, string | null>();
+  await Promise.all(
+    uniqueAsins.map(async (asin) => {
+      const categoryId = await getCategory(asin);
+      asinToCategory.set(asin, categoryId);
+    })
+  );
+
+  const uniqueCategoryIds = [...new Set([...asinToCategory.values()].filter(Boolean) as string[])];
+  const categoryToDimensions = new Map<string, TDimension[]>();
+  await Promise.all(
+    uniqueCategoryIds.map(async (categoryId) => {
+      const dimensions = await getDimensions(categoryId);
+      categoryToDimensions.set(categoryId, dimensions);
+    })
+  );
+
+  return { asinToCategory, categoryToDimensions };
+}
 
 // --- Analysis (OpenAI) ---
 
@@ -248,7 +275,10 @@ async function run() {
     return;
   }
 
-  // 2. Process each review with concurrency: resolve category + dimensions, call OpenAI; collect analyses and successful review ids
+  // 2. Prefetch categories and dimensions for unique ASINs/categories (avoids N DB calls per review)
+  const { asinToCategory, categoryToDimensions } = await prefetchCategoriesAndDimensions(reviews);
+
+  // 3. Process each review with concurrency: look up category + dimensions, call OpenAI; collect analyses and successful review ids
   type Result = { analysis: TReviewAnalysis; reviewId: string } | null;
   const results = await processWithConcurrency(
     reviews,
@@ -259,12 +289,12 @@ async function run() {
         return null;
       }
       try {
-        const categoryId = await getCategory(review.asin);
+        const categoryId = asinToCategory.get(review.asin) ?? null;
         if (!categoryId) {
           console.error(`No category for asin ${review.asin}, skipping review ${review.id}`);
           return null;
         }
-        const dimensions = await getDimensions(categoryId);
+        const dimensions = categoryToDimensions.get(categoryId) ?? [];
         if (!dimensions.length) {
           console.error(`No dimensions for category ${categoryId}, skipping review ${review.id}`);
           return null;
@@ -284,11 +314,11 @@ async function run() {
   const analyses = successful.map((r) => r.analysis);
   const reviewIds = successful.map((r) => r.reviewId);
 
-  // 3. Upsert analyses to amazon_review_analysis, then set analysis_status = 'complete'
+  // 4. Upsert analyses to amazon_review_analysis, then set analysis_status = 'complete'
   await upsertAnalysis(analyses);
   await setAnalysisStatusComplete(reviewIds);
 
-  // 4. Log batch summary
+  // 5. Log batch summary
   const processed = successful.length;
   const failed = results.length - processed;
   console.log(
