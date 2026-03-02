@@ -8,6 +8,7 @@
 
 import { ApifyClient } from 'apify-client';
 
+import '../lib/review-worker-config.js';
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
@@ -63,8 +64,6 @@ type TApiReviewItem = {
   imageUrlList: string[];
   videoUrlList: string[];
 };
-
-// --- Config (dotenv loaded via ../lib/review-worker-config.js) ---
 
 // Number of products to scrape concurrently
 const CONCURRENCY = 20;

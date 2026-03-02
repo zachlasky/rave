@@ -8,6 +8,7 @@
 
 import OpenAI from 'openai';
 
+import '../lib/review-worker-config.js';
 import { createWorkerSupabaseClient } from '../lib/supabase.js';
 import { processWithConcurrency, retry } from '../lib/worker-utils.js';
 
