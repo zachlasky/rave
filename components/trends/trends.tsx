@@ -38,7 +38,9 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
   }
 
   return (
-    <div className="flex flex-col gap-8 w-full">
+    <div className="flex flex-col gap-8 w-full pt-20">
+      <h2 className="text-2xl font-bold">Trends over the last 12 months</h2>
+
       {dimensions.map(([dimensionName, dimensionData], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         return (

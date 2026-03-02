@@ -32,10 +32,17 @@ const getReviewAnalysisFromDb = async (asin: string): Promise<ReviewAnalysisRow[
     return [];
   }
 
+  const cutoff = new Date();
+  cutoff.setMonth(cutoff.getMonth() - 12);
+  cutoff.setDate(1);
+  cutoff.setHours(0, 0, 0, 0);
+  const cutoffIso = cutoff.toISOString().split('T')[0];
+
   const { data, error } = await supabase
     .from('amazon_review_analysis')
     .select('review_date, dimensions')
-    .eq('amazon_product_id', product.id);
+    .eq('amazon_product_id', product.id)
+    .gte('review_date', cutoffIso);
 
   if (error) {
     console.error('Error fetching review analysis:', error);
@@ -83,20 +90,24 @@ const getDataForDimension = (
     }
   });
 
-  const years = Array.from(new Set(dimensionData.map(({ name }) => new Date(name).getFullYear())));
-  const minYear = years.length ? Math.min(...years) : new Date().getFullYear();
-  const maxYear = years.length ? Math.max(...years) : new Date().getFullYear();
+  // Fixed 12-month window: from 12 months ago through current month (12 points)
+  const start = new Date();
+  start.setMonth(start.getMonth() - 12);
+  start.setDate(1);
+  start.setHours(0, 0, 0, 0);
 
   const result: { name: string; score: number | null }[] = [];
-  for (let year = minYear; year <= maxYear; year++) {
-    for (let month = 1; month <= 12; month++) {
-      const key = `${year}-${String(month).padStart(2, '0')}`;
-      const data = byMonth.get(key);
-      result.push({
-        name: `${MONTH_NAMES[month - 1]} ${year}`,
-        score: data ? Math.round((data.sum / data.count) * 10) / 10 : null
-      });
-    }
+  const cursor = new Date(start);
+  for (let i = 0; i < 12; i++) {
+    const year = cursor.getFullYear();
+    const month = cursor.getMonth() + 1;
+    const key = `${year}-${String(month).padStart(2, '0')}`;
+    const data = byMonth.get(key);
+    result.push({
+      name: `${MONTH_NAMES[month - 1]} ${year}`,
+      score: data ? Math.round((data.sum / data.count) * 10) / 10 : null
+    });
+    cursor.setMonth(cursor.getMonth() + 1);
   }
   return result;
 };
