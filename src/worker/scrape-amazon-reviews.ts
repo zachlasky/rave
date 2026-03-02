@@ -154,7 +154,7 @@ async function fetchReviewsFromApify(
   };
 
   const run = await client.actor(`${process.env.APIFY_ACTOR_ID}`).call(input);
-  const { items } = await client.dataset(run.defaultDatasetId).listItems();
+  const { items } = await client.dataset(run.defaultDatasetId).listItems({ limit: 100 });
 
   const reviewItems = mapApiItemsToReviewItems(items as TApiReviewItem[], productId);
   const reviewSummary = mapApiItemsToReviewSummaryItems(
