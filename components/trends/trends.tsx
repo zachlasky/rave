@@ -27,7 +27,9 @@ const CHART_COLORS = [
 ];
 
 const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
-  const dimensions = Object.entries(reviewAnalysisData);
+  const dimensions = Object.entries(reviewAnalysisData).filter(([, data]) =>
+    data.some((d) => d.score != null)
+  );
 
   if (dimensions.length === 0) {
     return (
