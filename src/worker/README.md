@@ -61,3 +61,40 @@ Concurrency and retries are used so transient OpenAI/network failures don’t fa
 | `REVIEW_ANALYZE_BATCH_SIZE` | Number of reviews to analyze per run (default: `100`). |
 
 Supabase is configured via your usual worker Supabase env vars (see `../lib/`).
+
+---
+
+## Generate product insights (`generate-product-insights.ts`)
+
+The insights worker aggregates dimension scores from `amazon_review_analysis` and generates marketing campaigns and product insights for the seller dashboard. It is intended to run **weekly** (e.g. Railway cron).
+
+### What it does
+
+1. **Batch selection** – Fetches product ids that have review analyses, ordered by stalest first (never processed or oldest `product_insights.updated_at`). Processes up to `PRODUCT_INSIGHTS_BATCH_SIZE` products per run (default: `10`).
+2. **Aggregation** – For each product, aggregates dimension scores across all analyses (confidence-weighted average). Splits into positive (score ≥ 7) and negative (score < 7).
+3. **Top dimensions** – Picks top 3 positive dimensions for marketing campaigns, top 3 negative dimensions for insights.
+4. **OpenAI generation** – Generates 3 marketing campaign ideas (from positive dimensions + evidence) and 3 actionable product insights (from negative dimensions + evidence).
+5. **Batch write** – Upserts into `product_insights` (on conflict: `amazon_product_id`).
+
+### Output structure
+
+- **campaigns**: Array of `{ dimension_id, dimension_name, evidence, generated_ad }` — for seller UI, each with customer quotes and AI-generated ad copy.
+- **insights**: Array of `{ dimension_id, dimension_name, evidence, generated_insight }` — actionable improvement suggestions.
+
+### Environment variables
+
+| Variable | Purpose |
+|----------|---------|
+| `OPENAI_API_KEY` | OpenAI API key for campaign/insight generation. |
+| `PRODUCT_INSIGHTS_BATCH_SIZE` | Number of products to process per run (default: `10`). |
+
+### Database
+
+Run the migration to create the output table:
+
+```bash
+# If using Supabase CLI
+supabase db push
+```
+
+Or apply `supabase/migrations/20250307000000_create_product_insights.sql` manually.

@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "start:amazon-reviews-scraper": "node dist/worker/scrape-amazon-reviews.js",
-    "start:amazon-reviews-analyzer": "node dist/worker/analyze-amazon-reviews.js"
+    "start:amazon-reviews-analyzer": "node dist/worker/analyze-amazon-reviews.js",
+    "start:generate-product-insights": "node dist/worker/generate-product-insights.js"
   },
   "devDependencies": {
     "@types/node": "^25.2.3",
