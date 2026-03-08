@@ -249,7 +249,7 @@ async function generateCampaigns(
   );
 
   const response = await client.responses.create({
-    model: 'gpt-4o-mini',
+    model: 'gpt-5-nano',
     input: `
       ROLE
       You are a marketing copywriter. Generate ad ideas for a seller dashboard. Each ad should highlight a customer strength (dimension) and use real customer evidence as inspiration.
