@@ -72,10 +72,11 @@ const BATCH_SIZE = process.env.PRODUCT_INSIGHTS_BATCH_SIZE
 
 const POSITIVE_THRESHOLD = 7;
 const TOP_N = 3;
+const REGENERATE_INTERVAL_DAYS = 7;
 
 // --- DB: batch selection ---
 
-/** Returns product ids that have analyses, ordered by stalest first (never processed or oldest updated_at). */
+/** Returns product ids that have analyses, ordered by stalest first. Skips products updated in the last 7 days. */
 const getProductsWithAnalyses = async (limit: number): Promise<{ id: string; asin: string }[]> => {
   const supabase = createWorkerSupabaseClient();
   const { data: analysisData, error } = await supabase
@@ -101,7 +102,14 @@ const getProductsWithAnalyses = async (limit: number): Promise<{ id: string; asi
     updatedByProduct.set(row.amazon_product_id, row.updated_at);
   }
 
-  const sortedIds = [...uniqueIds].sort((a, b) => {
+  const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+  const eligibleIds = uniqueIds.filter((id) => {
+    const updatedAt = updatedByProduct.get(id);
+    if (!updatedAt) return true; // never processed
+    return new Date(updatedAt).getTime() < cutoff;
+  });
+
+  const sortedIds = [...eligibleIds].sort((a, b) => {
     const aUpdated = updatedByProduct.get(a);
     const bUpdated = updatedByProduct.get(b);
     if (!aUpdated && !bUpdated) return 0;
@@ -110,6 +118,8 @@ const getProductsWithAnalyses = async (limit: number): Promise<{ id: string; asi
     return new Date(aUpdated).getTime() - new Date(bUpdated).getTime();
   });
   const idsToProcess = sortedIds.slice(0, limit);
+
+  if (idsToProcess.length === 0) return [];
 
   const { data: products, error: productsError } = await supabase
     .from('amazon_products')

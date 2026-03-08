@@ -70,7 +70,7 @@ The insights worker aggregates dimension scores from `amazon_review_analysis` an
 
 ### What it does
 
-1. **Batch selection** – Fetches product ids that have review analyses, ordered by stalest first (never processed or oldest `product_insights.updated_at`). Processes up to `PRODUCT_INSIGHTS_BATCH_SIZE` products per run (default: `10`).
+1. **Batch selection** – Fetches product ids that have review analyses. Skips products updated in the last 7 days (regenerate once per week per product). Among eligible products, orders by stalest first (never processed or oldest `product_insights.updated_at`). Processes up to `PRODUCT_INSIGHTS_BATCH_SIZE` products per run (default: `10`).
 2. **Aggregation** – For each product, aggregates dimension scores across all analyses (confidence-weighted average). Splits into positive (score ≥ 7) and negative (score < 7).
 3. **Top dimensions** – Picks top 3 positive dimensions for marketing campaigns, top 3 negative dimensions for insights.
 4. **OpenAI generation** – Generates 3 marketing campaign ideas (from positive dimensions + evidence) and 3 actionable product insights (from negative dimensions + evidence).
