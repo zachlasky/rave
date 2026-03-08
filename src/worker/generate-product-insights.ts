@@ -134,11 +134,13 @@ const getProductsWithAnalyses = async (limit: number): Promise<{ id: string; asi
 
 const DAYS_WINDOW = 7;
 const FALLBACK_WINDOWS = [14, 30]; // Expand to 14d, then 30d if 7d returns empty
+const MIN_ANALYSES = 5; // Require at least N analyses before using a window (avoids single-review noise)
 
-/** Fetches review analyses for a product from the last N days. Falls back to 14d, then 30d if empty. */
+/** Fetches review analyses for a product. Uses 7d if >= MIN_ANALYSES, else 14d, else 30d. Returns best available. */
 const getAnalysesForProduct = async (amazonProductId: string): Promise<TReviewAnalysisRow[]> => {
   const supabase = createWorkerSupabaseClient();
   const windows = [DAYS_WINDOW, ...FALLBACK_WINDOWS];
+  let lastRows: TReviewAnalysisRow[] = [];
 
   for (const days of windows) {
     const since = new Date(Date.now() - days * 24 * 60 * 60 * 1000).toISOString();
@@ -152,9 +154,10 @@ const getAnalysesForProduct = async (amazonProductId: string): Promise<TReviewAn
       return [];
     }
     const rows = (data ?? []) as TReviewAnalysisRow[];
-    if (rows.length > 0) return rows;
+    lastRows = rows;
+    if (rows.length >= MIN_ANALYSES) return rows;
   }
-  return [];
+  return lastRows;
 };
 
 // --- Aggregation ---
