@@ -97,7 +97,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
               Add Product
             </Dialog.Title>
             <Dialog.Description className="text-sm text-muted-foreground">
-              Add a new product to track reviews. Click submit when you&apos;re done.
+              Add a new product to collect reviews and unlock trends, insights, and campaigns. Click Submit when you&apos;re done.
             </Dialog.Description>
           </div>
           <form onSubmit={handleSubmit} className="grid gap-4 py-4">
