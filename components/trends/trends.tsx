@@ -7,24 +7,45 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  ResponsiveContainer
+  ResponsiveContainer,
+  ReferenceLine
 } from 'recharts';
 
 type TTrendsProps = {
   reviewAnalysisData: Record<string, { name: string; score: number | null }[]>;
 };
 
+/* Firth theme chart colors — gold, blue, mint, amber, purple */
 const CHART_COLORS = [
-  '#8884d8',
-  '#82ca9d',
-  '#ffc658',
-  '#ff7c7c',
-  '#8dd1e1',
-  '#a4de6c',
-  '#d0ed57',
-  '#83a6ed',
-  '#ffb347'
+  'oklch(0.78 0.16 75)', /* gold */
+  'oklch(0.60 0.14 255)', /* blue */
+  'oklch(0.75 0.18 155)', /* mint */
+  'oklch(0.82 0.14 80)', /* amber */
+  'oklch(0.55 0.12 290)', /* purple */
+  'oklch(0.65 0.24 18)', /* red */
+  'oklch(0.72 0.19 155)', /* green */
+  'oklch(0.60 0.14 255)', /* blue alt */
+  'oklch(0.78 0.16 75)' /* gold alt */
 ];
+
+const CustomTooltip = ({
+  active,
+  payload,
+  label
+}: {
+  active?: boolean;
+  payload?: { value: number }[];
+  label?: string;
+}) => {
+  if (!active || !payload?.length || payload[0].value == null) return null;
+  return (
+    <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-xl">
+      <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
+      <p className="mt-1 text-lg font-bold text-foreground">{payload[0].value.toFixed(1)}</p>
+      <p className="text-xs text-muted-foreground">out of 10</p>
+    </div>
+  );
+};
 
 const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
   const dimensions = Object.entries(reviewAnalysisData).filter(([, data]) =>
@@ -40,38 +61,92 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
   }
 
   return (
-    <div className="flex flex-col gap-8 w-full pt-20">
-      <h2 className="text-2xl font-bold">Trends over the last 12 months</h2>
+    <div className="flex flex-col gap-10 w-full pt-8 px-6 animate-fade-in-up">
+      <h2 className="font-display text-2xl font-bold text-foreground">
+        Trends over the last 12 months
+      </h2>
 
       {dimensions.map(([dimensionName, dimensionData], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
+        const gradientId = `trend-gradient-${index}`;
         return (
-          <div key={dimensionName} className="h-[300px] w-full mt-10">
-            <h3 className="text-sm font-medium text-muted-foreground mb-2">{dimensionName}</h3>
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart
-                data={dimensionData}
-                margin={{
-                  top: 10,
-                  right: 30,
-                  left: 0,
-                  bottom: 0
-                }}>
-                <CartesianGrid strokeDasharray="3 3" />
-                <XAxis dataKey="name" />
-                <YAxis domain={[0, 10]} />
-                <Tooltip />
-                <Area
-                  type="monotone"
-                  dataKey="score"
-                  stroke={color}
-                  fill={color}
-                  connectNulls
-                  dot={{ r: 4, fill: color }}
-                  activeDot={{ r: 6 }}
-                />
-              </AreaChart>
-            </ResponsiveContainer>
+          <div
+            key={dimensionName}
+            className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg transition-all duration-300 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]">
+            {/* Subtle gradient overlay */}
+            <div
+              className="pointer-events-none absolute inset-0 opacity-30"
+              style={{
+                background: `radial-gradient(ellipse at 50% 0%, ${color} 0%, transparent 70%)`
+              }}
+            />
+            <h3 className="relative text-sm font-mono font-medium text-muted-foreground mb-4 uppercase tracking-wider">
+              {dimensionName}
+            </h3>
+            <div className="relative h-[280px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={dimensionData}
+                  margin={{ top: 20, right: 20, left: 0, bottom: 0 }}
+                  style={{ filter: 'drop-shadow(0 0 8px oklch(0.78 0.16 75 / 0.15))' }}>
+                  <defs>
+                    <linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stopColor={color} stopOpacity={0.5} />
+                      <stop offset="50%" stopColor={color} stopOpacity={0.15} />
+                      <stop offset="100%" stopColor={color} stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid
+                    strokeDasharray="4 4"
+                    stroke="var(--border)"
+                    opacity={0.4}
+                    vertical={false}
+                  />
+                  <ReferenceLine
+                    y={5}
+                    stroke="var(--border)"
+                    strokeDasharray="6 4"
+                    strokeOpacity={0.6}
+                  />
+                  <XAxis
+                    dataKey="name"
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                  />
+                  <YAxis
+                    domain={[0, 10]}
+                    stroke="var(--muted-foreground)"
+                    fontSize={11}
+                    tickLine={false}
+                    axisLine={false}
+                    tickCount={6}
+                  />
+                  <Tooltip content={<CustomTooltip />} cursor={false} />
+                  <Area
+                    type="monotone"
+                    dataKey="score"
+                    stroke={color}
+                    strokeWidth={2.5}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    fill={`url(#${gradientId})`}
+                    connectNulls
+                    dot={{ r: 3, fill: color, strokeWidth: 0 }}
+                    activeDot={{
+                      r: 8,
+                      fill: color,
+                      stroke: 'var(--background)',
+                      strokeWidth: 2
+                    }}
+                    isAnimationActive
+                    animationDuration={800}
+                    animationEasing="ease-out"
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
           </div>
         );
       })}

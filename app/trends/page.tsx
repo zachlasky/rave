@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 
+import { ProductSelector } from '@/components/product-selector';
 import { Trends } from '@/components/trends/trends';
 import {
   getCategoryFromDb,
@@ -8,16 +9,14 @@ import {
 } from '@/lib/services/trends';
 
 type TPageProps = {
-  searchParams: {
-    ASIN: string;
-  };
+  searchParams: Promise<{ ASIN?: string }>;
 };
 
 const Page = async ({ searchParams }: TPageProps) => {
   const params = await searchParams;
 
-  if (!params?.ASIN) {
-    return notFound();
+  if (!params?.ASIN?.trim()) {
+    return <ProductSelector title="Select a product to view trends" basePath="/trends" />;
   }
 
   const asin = params.ASIN.trim().toUpperCase();

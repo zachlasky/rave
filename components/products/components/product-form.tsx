@@ -52,7 +52,7 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
       <Dialog.Trigger asChild>
-        <button className="inline-flex items-center justify-center rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-black/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">
+        <button className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
           <Plus className="mr-2 h-4 w-4" />
           Add Product
         </button>
@@ -60,78 +60,78 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
       <Dialog.Portal>
         <Dialog.Overlay
           className={cn(
-            'fixed inset-0 z-50 bg-black/50 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0'
+            'fixed inset-0 z-50 bg-background/80 backdrop-blur-sm'
           )}
         />
         <Dialog.Content
           className={cn(
-            'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border bg-white p-6 shadow-lg duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] sm:rounded-lg'
+            'fixed left-[50%] top-[50%] z-50 grid w-full max-w-lg translate-x-[-50%] translate-y-[-50%] gap-4 border border-border bg-card p-6 shadow-xl rounded-lg duration-200'
           )}>
           <div className="flex flex-col space-y-1.5 text-center sm:text-left">
-            <Dialog.Title className="text-lg font-semibold leading-none tracking-tight">
+            <Dialog.Title className="font-display text-lg font-semibold leading-none tracking-tight text-foreground">
               Add Product
             </Dialog.Title>
-            <Dialog.Description className="text-sm text-gray-500">
+            <Dialog.Description className="text-sm text-muted-foreground">
               Add a new product to track reviews. Click submit when you&apos;re done.
             </Dialog.Description>
           </div>
           <form onSubmit={handleSubmit} className="grid gap-4 py-4">
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="product_line" className="text-right text-sm font-medium">
+              <label htmlFor="product_line" className="text-right text-sm font-medium text-foreground">
                 Product Line
               </label>
               <input
                 id="product_line"
                 name="product_line"
-                className="col-span-3 flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Protein Powder"
                 required
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="variant" className="text-right text-sm font-medium">
+              <label htmlFor="variant" className="text-right text-sm font-medium text-foreground">
                 Variant
               </label>
               <input
                 id="variant"
                 name="variant"
-                className="col-span-3 flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Chocolate Flavor"
                 required
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="asin" className="text-right text-sm font-medium">
+              <label htmlFor="asin" className="text-right text-sm font-medium text-foreground">
                 ASIN
               </label>
               <input
                 id="asin"
                 name="asin"
-                className="col-span-3 flex h-10 w-full rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. B00..."
                 required
               />
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
-              <label htmlFor="category" className="text-right text-sm font-medium">
+              <label htmlFor="category" className="text-right text-sm font-medium text-foreground">
                 Category
               </label>
               <Select.Root name="category" required>
                 <Select.Trigger
                   id="category"
-                  className="col-span-3 flex h-10 w-full items-center justify-between rounded-md border border-gray-300 bg-transparent px-3 py-2 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 data-placeholder:text-gray-400">
+                  className="col-span-3 flex h-10 w-full items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
                   <Select.Value placeholder="Select a category" />
                   <Select.Icon>
                     <ChevronDown className="h-4 w-4 opacity-50" />
                   </Select.Icon>
                 </Select.Trigger>
                 <Select.Portal>
-                  <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border bg-white text-black shadow-md animate-in fade-in-80">
+                  <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border border-border bg-card text-foreground shadow-lg">
                     <Select.Viewport className="p-1">
                       {categoriesData.map((category, index) => (
                         <div key={category.group}>
                           <Select.Group>
-                            <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-gray-500">
+                            <Select.Label className="py-1.5 pl-8 pr-2 text-sm font-semibold text-muted-foreground">
                               {category.group}
                             </Select.Label>
                             {category.items.map((item) => {
@@ -143,7 +143,7 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
                             })}
                           </Select.Group>
                           {index < categoriesData.length - 1 && (
-                            <Select.Separator className="my-1 h-px bg-gray-100" />
+                            <Select.Separator className="my-1 h-px bg-border" />
                           )}
                         </div>
                       ))}
@@ -156,13 +156,13 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center rounded-md bg-black px-4 py-2 text-sm font-medium text-white hover:cursor-pointer hover:bg-black/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-black focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50">
+                className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
                 {loading ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </form>
           <Dialog.Close asChild>
-            <button className="absolute right-4 top-4 rounded-sm opacity-70 ring-offset-white transition-opacity hover:cursor-pointer hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:pointer-events-none data-[state=open]:bg-gray-100 data-[state=open]:text-gray-500">
+            <button className="absolute right-4 top-4 rounded-sm opacity-70 text-muted-foreground hover:text-foreground transition-colors hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none">
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </button>

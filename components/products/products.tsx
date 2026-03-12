@@ -8,12 +8,12 @@ type TProductsProps = {
 
 const Products = ({ categoriesData, productsData }: TProductsProps) => {
   return (
-    <div>
-      <div className="m-4">
+    <div className="px-6 py-8 animate-fade-in-up">
+      <div className="mb-6">
         <ProductForm categoriesData={categoriesData} />
       </div>
 
-      <div className="mt-4">
+      <div>
         <ProductsTable data={productsData} />
       </div>
     </div>

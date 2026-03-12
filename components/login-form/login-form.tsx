@@ -18,13 +18,13 @@ const LoginForm = () => {
   };
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[50vh] p-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow-md p-8 border border-gray-200">
-        <h2 className="text-2xl font-bold text-center mb-6 text-gray-800">Login</h2>
+    <div className="flex flex-col items-center justify-center min-h-[50vh] p-4 bg-radial-fade">
+      <div className="w-full max-w-md bg-card rounded-lg border border-border shadow-xl p-8 glow-gold">
+        <h2 className="font-display text-2xl font-bold text-center mb-6 text-foreground">Login</h2>
 
         <form action={() => handleSubmit(email)} className="flex flex-col gap-4">
           <div>
-            <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="email" className="block text-sm font-medium text-foreground mb-1">
               Email Address
             </label>
             <input
@@ -35,22 +35,22 @@ const LoginForm = () => {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-black focus:border-transparent transition-all"
+              className="w-full px-4 py-2 border border-input bg-input rounded-lg text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background transition-all"
             />
           </div>
 
           <button
             type="submit"
-            className="w-full bg-black text-white font-medium py-2 px-4 rounded-md hover:bg-gray-800 transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-black cursor-pointer">
+            className="w-full bg-primary text-primary-foreground font-medium py-2 px-4 rounded-lg hover:opacity-90 transition-opacity focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-ring focus:ring-offset-background cursor-pointer">
             Send Login Link
           </button>
 
           {message && (
             <div
-              className={`mt-4 p-3 rounded-md text-sm text-center ${
+              className={`mt-4 p-3 rounded-lg text-sm text-center ${
                 message.includes('Error')
-                  ? 'bg-red-50 text-red-600 border border-red-200'
-                  : 'bg-green-50 text-green-600 border border-green-200'
+                  ? 'bg-destructive/20 text-destructive border border-destructive/50'
+                  : 'bg-chart-3/20 text-chart-3 border border-chart-3/50'
               }`}>
               {message}
             </div>

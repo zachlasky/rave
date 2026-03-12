@@ -1,20 +1,21 @@
 import { notFound } from 'next/navigation';
 
+import { ProductSelector } from '@/components/product-selector';
 import { Reviews } from '@/components/reviews/reviews';
 import { checkProductExistsInDb, getReviewsData } from '@/lib/services/reviews';
 
 type TPageProps = {
-  searchParams: {
-    ASIN: string;
-  };
+  searchParams: Promise<{
+    ASIN?: string;
+  }>;
 };
 
 const Page = async ({ searchParams }: TPageProps) => {
   const params = await searchParams;
 
-  // If no ASIN in params, return not found
-  if (!params?.ASIN) {
-    return notFound();
+  // If no ASIN, show product selector
+  if (!params?.ASIN?.trim()) {
+    return <ProductSelector title="Select a product to view reviews" basePath="/reviews" />;
   }
 
   const asin = params.ASIN.trim().toUpperCase();

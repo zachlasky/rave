@@ -1,5 +1,35 @@
+import Link from 'next/link';
+
 const Page = () => {
-  return;
+  return (
+    <div className="px-6 py-16 animate-fade-in-up">
+      <div className="max-w-2xl mx-auto text-center space-y-6">
+        <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">
+          Rave
+        </h1>
+        <p className="text-lg text-muted-foreground">
+          Product reviews, trends, and AI-powered insights.
+        </p>
+        <div className="flex flex-wrap gap-4 justify-center pt-4">
+          <Link
+            href="/products"
+            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity">
+            View Products
+          </Link>
+          <Link
+            href="/trends"
+            className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-6 py-3 text-sm font-medium text-foreground hover:bg-accent transition-colors">
+            Trends
+          </Link>
+          <Link
+            href="/insights"
+            className="inline-flex items-center justify-center rounded-lg border border-chart-5/50 bg-chart-5/10 px-6 py-3 text-sm font-medium text-chart-5 hover:bg-chart-5/20 transition-colors">
+            Insights
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 };
 
 export default Page;

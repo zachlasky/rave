@@ -10,7 +10,7 @@ const Page = async () => {
   ]);
 
   return (
-    <Suspense fallback={<div>Loading products...</div>}>
+    <Suspense fallback={<div className="px-6 py-8 text-muted-foreground animate-pulse">Loading products...</div>}>
       <Products categoriesData={categoriesData} productsData={productsData} />
     </Suspense>
   );
