@@ -112,11 +112,13 @@ const getDataForDimension = (
   return result;
 };
 
+type TDimensionWithId = { id: string; name: string; score: number | null };
+
 const mapReviewAnalysisData = (
   reviewAnalysisData: { dimensions: string; review_date: string }[]
-): Record<string, { name: string; score: number | null }[]> => {
+): { byDimension: Record<string, { name: string; score: number | null }[]>; dimensionIds: Record<string, string> } => {
   const normalizedData = reviewAnalysisData.map((reviewAnalysis) => ({
-    dimensions: JSON.parse(reviewAnalysis.dimensions) as { name: string; score: number }[],
+    dimensions: JSON.parse(reviewAnalysis.dimensions) as TDimensionWithId[],
     review_date: normalizeReviewDate(reviewAnalysis.review_date)
   }));
 
@@ -124,12 +126,16 @@ const mapReviewAnalysisData = (
     ...new Set(normalizedData.flatMap((ra) => ra.dimensions.map((d) => d.name)))
   ].sort();
 
+  const dimensionIds: Record<string, string> = {};
   const byDimension: Record<string, { name: string; score: number | null }[]> = {};
   allDimensionNames.forEach((name) => {
     byDimension[name] = [];
   });
 
   normalizedData.forEach((reviewAnalysis) => {
+    reviewAnalysis.dimensions.forEach((d) => {
+      if (d.id && !dimensionIds[d.name]) dimensionIds[d.name] = d.id;
+    });
     const scoreByDimension = Object.fromEntries(
       reviewAnalysis.dimensions.map((d) => [d.name, d.score ?? null])
     );
@@ -141,23 +147,132 @@ const mapReviewAnalysisData = (
     });
   });
 
-  return byDimension;
+  return { byDimension, dimensionIds };
 };
+
+export type TChartData = Record<
+  string,
+  { dimensionId: string; data: { name: string; score: number | null }[] }
+>;
 
 const getChartDataFromReviewAnalysis = (
   reviewAnalysisData: { dimensions: string; review_date: string }[]
-): Record<string, { name: string; score: number | null }[]> => {
-  const byDimension = mapReviewAnalysisData(reviewAnalysisData);
-  const chartData: Record<string, { name: string; score: number | null }[]> = {};
+): TChartData => {
+  const { byDimension, dimensionIds } = mapReviewAnalysisData(reviewAnalysisData);
+  const chartData: TChartData = {};
   for (const [dimensionName, dimensionData] of Object.entries(byDimension)) {
-    chartData[dimensionName] = getDataForDimension(dimensionData);
+    chartData[dimensionName] = {
+      dimensionId: dimensionIds[dimensionName] ?? '',
+      data: getDataForDimension(dimensionData)
+    };
   }
   return chartData;
+};
+
+type TAnalysisDimension = {
+  id: string;
+  name: string;
+  score: number | null;
+  confidence: number;
+  evidence: string[];
+  reasons: string[];
+};
+
+/** Fetches dimension name and evidence by dimension id for a product. Uses most recent analysis. */
+const getDimensionById = async (
+  asin: string,
+  dimensionId: string
+): Promise<{ id: string; name: string; evidence: string[] } | null> => {
+  const supabase = await createClient();
+
+  const { data: product, error: productError } = await supabase
+    .from('amazon_products')
+    .select('id')
+    .eq('asin', asin.toUpperCase())
+    .single();
+
+  if (productError || !product?.id) return null;
+
+  const { data: rows, error } = await supabase
+    .from('amazon_review_analysis')
+    .select('dimensions')
+    .eq('amazon_product_id', product.id)
+    .order('review_date', { ascending: false })
+    .limit(1);
+
+  if (error || !rows?.length) return null;
+
+  const dimensions = typeof rows[0].dimensions === 'string'
+    ? (JSON.parse(rows[0].dimensions) as TAnalysisDimension[])
+    : (rows[0].dimensions as TAnalysisDimension[]);
+
+  const dim = dimensions?.find((d) => d.id === dimensionId);
+  if (!dim) return null;
+
+  return {
+    id: dim.id,
+    name: dim.name,
+    evidence: Array.isArray(dim.evidence) ? dim.evidence : []
+  };
+};
+
+/** Resolves dimension name to product_categories_dimensions id for FK constraint. */
+const getProductCategoryDimensionId = async (
+  productCategoryId: string,
+  dimensionName: string,
+  analysisDimensionId?: string
+): Promise<string | null> => {
+  const supabase = await createClient();
+
+  let { data, error } = await supabase
+    .from('product_categories_dimensions')
+    .select('id')
+    .eq('product_category_id', productCategoryId)
+    .eq('name', dimensionName)
+    .limit(1)
+    .maybeSingle();
+
+  if (!error && data?.id) return data.id;
+
+  ({ data, error } = await supabase
+    .from('product_categories_dimensions')
+    .select('id')
+    .eq('product_category_id', productCategoryId)
+    .ilike('name', dimensionName)
+    .limit(1)
+    .maybeSingle());
+
+  if (!error && data?.id) return data.id;
+
+  if (analysisDimensionId) {
+    ({ data, error } = await supabase
+      .from('product_categories_dimensions')
+      .select('id')
+      .eq('product_category_id', productCategoryId)
+      .eq('dimension_id', analysisDimensionId)
+      .limit(1)
+      .maybeSingle());
+    if (!error && data?.id) return data.id;
+  }
+
+  const { data: rows } = await supabase
+    .from('product_categories_dimensions')
+    .select('id, dimensions(name)')
+    .eq('product_category_id', productCategoryId);
+
+  const match = (rows ?? []).find((r) => {
+    const d = r.dimensions as { name?: string } | { name?: string }[] | null;
+    const name = Array.isArray(d) ? d[0]?.name : d?.name;
+    return name?.toLowerCase() === dimensionName.toLowerCase();
+  });
+  return match?.id ?? null;
 };
 
 export {
   getCategoryFromDb,
   getChartDataFromReviewAnalysis,
+  getDimensionById,
+  getProductCategoryDimensionId,
   getReviewAnalysisFromDb,
   mapReviewAnalysisData
 };

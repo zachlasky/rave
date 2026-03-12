@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import {
   AreaChart,
   Area,
@@ -12,8 +13,16 @@ import {
   ReferenceLine
 } from 'recharts';
 
+import type { TChartData } from '@/lib/services/trends';
+
+type TDimensionCooldown = {
+  canGenerate: boolean;
+  lastUpdatedAt: string | null;
+};
+
 type TTrendsProps = {
-  reviewAnalysisData: Record<string, { name: string; score: number | null }[]>;
+  reviewAnalysisData: TChartData;
+  dimensionCooldowns?: Record<string, TDimensionCooldown>;
   asin?: string;
   productLine?: string;
   variant?: string;
@@ -51,10 +60,47 @@ const CustomTooltip = ({
   );
 };
 
-const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps) => {
-  const dimensions = Object.entries(reviewAnalysisData).filter(([, data]) =>
+const formatCooldownMessage = (lastUpdatedAt: string) => {
+  const date = new Date(lastUpdatedAt);
+  const nextAvailable = new Date(date);
+  nextAvailable.setDate(nextAvailable.getDate() + 7);
+  const daysLeft = Math.ceil((nextAvailable.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
+  return daysLeft > 0 ? `Available in ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : 'Available now';
+};
+
+const Trends = ({
+  reviewAnalysisData,
+  dimensionCooldowns = {},
+  asin,
+  productLine,
+  variant
+}: TTrendsProps) => {
+  const [generating, setGenerating] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const dimensions = Object.entries(reviewAnalysisData).filter(([, { data }]) =>
     data.some((d) => d.score != null)
   );
+
+  const handleGenerateInsight = async (dimensionId: string) => {
+    if (!asin) return;
+    setGenerating(dimensionId);
+    try {
+      const res = await fetch('/api/insights/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asin, dimensionId })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error ?? 'Failed to generate insight');
+      }
+      window.location.href = `/insights?ASIN=${asin}`;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to generate insight');
+      setGenerating(null);
+    }
+  };
 
   if (dimensions.length === 0) {
     return (
@@ -66,6 +112,18 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
 
   return (
     <div className="flex flex-col gap-10 w-full pt-8 px-6 animate-fade-in-up">
+      {error && (
+        <div
+          className="rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-3 text-sm text-chart-4 flex items-center justify-between">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={() => setError(null)}
+            className="text-chart-4 hover:text-chart-4/80 font-medium">
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="flex items-center justify-between">
         <h2 className="font-display text-2xl font-bold text-foreground">
           {productLine && variant ? (
@@ -99,11 +157,11 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
         )}
       </div>
 
-      {dimensions.map(([dimensionName, dimensionData], index) => {
+      {dimensions.map(([dimensionName, { dimensionId, data }], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         const gradientId = `trend-gradient-${index}`;
-        const lastMonthScore = dimensionData.at(-1)?.score ?? null;
-        const prevMonthScore = dimensionData.at(-2)?.score ?? null;
+        const lastMonthScore = data.at(-1)?.score ?? null;
+        const prevMonthScore = data.at(-2)?.score ?? null;
         const showCampaign = lastMonthScore != null && lastMonthScore >= 7;
         const mom =
           lastMonthScore != null &&
@@ -141,20 +199,35 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
                   </p>
                 )}
               </div>
-              <button
-                type="button"
-                className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
-                  showCampaign
-                    ? 'border-chart-3/50 bg-chart-3/10 text-chart-3 hover:bg-chart-3/20'
-                    : 'border-chart-4/50 bg-chart-4/10 text-chart-4 hover:bg-chart-4/20'
-                }`}>
-                {showCampaign ? 'Generate Campaign' : 'Generate Insight'}
-              </button>
+              {showCampaign ? (
+                <Link
+                  href={`/campaigns?ASIN=${asin}`}
+                  className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
+                  Generate Campaign
+                </Link>
+              ) : (() => {
+                const cooldown = dimensionCooldowns[dimensionName];
+                const onCooldown = cooldown && !cooldown.canGenerate;
+                return (
+                  <button
+                    type="button"
+                    disabled={!!generating || !dimensionId || onCooldown}
+                    onClick={() => handleGenerateInsight(dimensionId)}
+                    title={onCooldown && cooldown?.lastUpdatedAt ? formatCooldownMessage(cooldown.lastUpdatedAt) : undefined}
+                    className="shrink-0 rounded-lg border border-chart-4/50 bg-chart-4/10 px-3 py-1.5 text-xs font-medium text-chart-4 hover:bg-chart-4/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    {generating === dimensionId
+                      ? 'Generating…'
+                      : onCooldown
+                        ? `Generate Insight (${cooldown?.lastUpdatedAt ? formatCooldownMessage(cooldown.lastUpdatedAt) : '7d cooldown'})`
+                        : 'Generate Insight'}
+                  </button>
+                );
+              })()}
             </div>
             <div className="relative h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart
-                  data={dimensionData}
+                  data={data}
                   margin={{ top: 20, right: 20, left: 0, bottom: 0 }}
                   style={{ filter: 'drop-shadow(0 0 8px oklch(0.78 0.16 75 / 0.15))' }}>
                   <defs>

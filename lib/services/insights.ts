@@ -1,3 +1,5 @@
+import OpenAI from 'openai';
+
 import { createClient } from '@/lib/supabase/server';
 
 export type TProductInsight = {
@@ -5,6 +7,18 @@ export type TProductInsight = {
   dimension_id: string;
   dimension_name: string;
   generated_insight: string;
+};
+
+/** Generated insight shape (before insert; no created_by) */
+export type TGeneratedInsight = {
+  evidence: string[];
+  dimension_id: string;
+  insight: { text: string; dimension_name?: string };
+};
+
+/** DB row shape: evidence (jsonb), dimension_id (uuid), insight (jsonb), created_by (uuid) */
+export type TInsightRow = TGeneratedInsight & {
+  created_by: string;
 };
 
 export type TProductCampaign = {
@@ -35,6 +49,13 @@ const parseJsonArray = <T>(value: unknown): T[] => {
   return [];
 };
 
+const mapInsightRowToProductInsight = (row: TInsightRow): TProductInsight => ({
+  dimension_id: row.dimension_id,
+  dimension_name: row.insight?.dimension_name ?? '',
+  generated_insight: row.insight?.text ?? '',
+  evidence: Array.isArray(row.evidence) ? row.evidence : []
+});
+
 const getInsightsFromDb = async (asin: string): Promise<TProductInsightsRow | null> => {
   const supabase = await createClient();
 
@@ -49,24 +70,225 @@ const getInsightsFromDb = async (asin: string): Promise<TProductInsightsRow | nu
     return null;
   }
 
-  const { data, error } = await supabase
+  const { data: rows, error } = await supabase
     .from('product_insights')
-    .select('id, amazon_product_id, campaigns, insights, updated_at')
-    .eq('amazon_product_id', product.id)
-    .single();
+    .select('id, amazon_product_id, campaigns, insights, evidence, dimension_id, insight, created_by, updated_at')
+    .eq('amazon_product_id', product.id);
 
-  if (error || !data) {
-    if (error) console.error('Error fetching product insights:', error);
+  if (error) {
+    console.error('Error fetching product insights:', error);
     return null;
   }
 
+  let campaigns: TProductCampaign[] = [];
+  const insights: TProductInsight[] = [];
+
+  for (const row of rows ?? []) {
+    if (row.insight != null && row.dimension_id != null && row.created_by != null) {
+      insights.push(
+        mapInsightRowToProductInsight({
+          evidence: Array.isArray(row.evidence) ? row.evidence : [],
+          dimension_id: row.dimension_id,
+          insight: typeof row.insight === 'object' ? row.insight : { text: String(row.insight ?? '') },
+          created_by: row.created_by
+        } as TInsightRow)
+      );
+    }
+    if (row.campaigns != null && campaigns.length === 0) {
+      campaigns = parseJsonArray<TProductCampaign>(row.campaigns);
+    }
+    if (row.insights != null) {
+      const rawInsights = parseJsonArray<TInsightRow | TProductInsight>(row.insights);
+      for (const item of rawInsights) {
+        if ('created_by' in item && item.created_by != null) {
+          insights.push(
+            'insight' in item && 'dimension_id' in item
+              ? mapInsightRowToProductInsight(item as TInsightRow)
+              : (item as TProductInsight)
+          );
+        }
+      }
+    }
+  }
+
+  const firstRow = rows?.[0];
   return {
-    id: data.id,
-    amazon_product_id: data.amazon_product_id,
-    campaigns: parseJsonArray<TProductCampaign>(data.campaigns),
-    insights: parseJsonArray<TProductInsight>(data.insights),
-    updated_at: data.updated_at ?? ''
+    id: firstRow?.id ?? '',
+    amazon_product_id: product.id,
+    campaigns,
+    insights,
+    updated_at: firstRow?.updated_at ?? ''
   };
 };
 
 export { getInsightsFromDb };
+
+const REGENERATE_INTERVAL_DAYS = 7;
+
+/** Returns the most recent updated_at for an insight on this dimension, or null if none. */
+const getInsightLastUpdatedAt = async (
+  amazonProductId: string,
+  dimensionId: string
+): Promise<string | null> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('product_insights')
+    .select('updated_at')
+    .eq('amazon_product_id', amazonProductId)
+    .eq('dimension_id', dimensionId)
+    .not('updated_at', 'is', null)
+    .order('updated_at', { ascending: false })
+    .limit(1);
+
+  if (error || !data?.length) return null;
+  return data[0]?.updated_at ?? null;
+};
+
+/** Returns true if a new insight can be generated (no existing insight or last updated > 7 days ago). */
+export async function canGenerateInsight(
+  amazonProductId: string,
+  dimensionId: string
+): Promise<{ allowed: boolean; lastUpdatedAt: string | null }> {
+  const lastUpdated = await getInsightLastUpdatedAt(amazonProductId, dimensionId);
+  if (!lastUpdated) return { allowed: true, lastUpdatedAt: null };
+
+  const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+  const updatedAtMs = new Date(lastUpdated).getTime();
+  return {
+    allowed: updatedAtMs < cutoff,
+    lastUpdatedAt: lastUpdated
+  };
+}
+
+export const INSIGHT_REGENERATE_DAYS = REGENERATE_INTERVAL_DAYS;
+
+/** Returns cooldown info per dimension name for the product. Used by trends UI. */
+export async function getDimensionCooldowns(
+  asin: string
+): Promise<Record<string, { canGenerate: boolean; lastUpdatedAt: string | null }>> {
+  const insightsData = await getInsightsFromDb(asin);
+  if (!insightsData?.amazon_product_id) return {};
+
+  const supabase = await createClient();
+  const { data: rows } = await supabase
+    .from('product_insights')
+    .select('dimension_id, insight, updated_at')
+    .eq('amazon_product_id', insightsData.amazon_product_id)
+    .not('insight', 'is', null)
+    .not('dimension_id', 'is', null)
+    .not('updated_at', 'is', null);
+
+  const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
+  const result: Record<string, { canGenerate: boolean; lastUpdatedAt: string | null }> = {};
+
+  for (const row of rows ?? []) {
+    const insight = typeof row.insight === 'object' ? row.insight : null;
+    const dimensionName = (insight as { dimension_name?: string })?.dimension_name;
+    if (!dimensionName) continue;
+
+    const updatedAt = row.updated_at as string;
+    const updatedAtMs = new Date(updatedAt).getTime();
+    const canGenerate = updatedAtMs < cutoff;
+
+    if (!(dimensionName in result) || new Date(updatedAt) > new Date(result[dimensionName].lastUpdatedAt ?? '')) {
+      result[dimensionName] = { canGenerate, lastUpdatedAt: updatedAt };
+    }
+  }
+
+  return result;
+}
+
+// --- OpenAI generation ---
+
+type TAggregatedDimension = {
+  id: string;
+  name: string;
+  avgScore: number;
+  totalConfidence: number;
+  evidence: string[];
+};
+
+type TProductInsightRaw = {
+  dimension_id: string;
+  dimension_name: string;
+  evidence: string[];
+  generated_insight: string;
+};
+
+function parseJsonFromResponse<T>(outputText: string): T {
+  let text = outputText.trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```\s*$/, '');
+  return JSON.parse(text) as T;
+}
+
+/** Generates one product insight from a dimension + evidence. Returns shape: evidence (jsonb), dimension_id (uuid), insight (jsonb). */
+export async function generateInsights(
+  productContext: string,
+  dimension: TAggregatedDimension
+): Promise<TGeneratedInsight[]> {
+  const client = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+  const input = JSON.stringify(
+    { dimension: dimension.name, evidence: dimension.evidence },
+    null,
+    2
+  );
+
+  const response = await client.responses.create({
+    model: 'gpt-5-nano',
+    input: `
+      ROLE
+      You are a product insights analyst. Generate actionable insights for a seller dashboard. Each insight should highlight an area where customers are less satisfied (score < 7) and suggest improvement.
+
+      CONTEXT
+      Product: ${productContext}
+      Negative dimension (score < 7) with customer evidence:
+      ${input}
+
+      TASK
+      Generate ONE actionable product insight.
+      The insight should:
+      - Be 1-2 sentences
+      - Reference the customer evidence
+      - Suggest a concrete improvement or area to investigate
+
+      OUTPUT FORMAT (STRICT)
+      Return ONLY valid JSON array with exactly 1 object:
+      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "Actionable insight text." }]
+      Use the exact dimension_id and dimension_name from the input. Include 1-3 evidence quotes.
+    `
+  });
+
+  const parsed = parseJsonFromResponse<TProductInsightRaw[]>(response.output_text);
+  const p = parsed[0];
+  if (!p) return [];
+
+  return [
+    {
+      evidence: dimension.evidence?.slice(0, 3) ?? p.evidence ?? [],
+      dimension_id: dimension.id ?? p.dimension_id,
+      insight: {
+        text: p.generated_insight ?? '',
+        dimension_name: dimension.name ?? p.dimension_name
+      }
+    }
+  ];
+}
+
+/** Inserts an insight row. Requires amazonProductId, created_by (uuid) for the user who generated it. */
+export async function insertInsightToDb(
+  amazonProductId: string,
+  insight: TGeneratedInsight,
+  createdBy: string
+): Promise<void> {
+  const supabase = await createClient();
+
+  const row = {
+    ...insight,
+    amazon_product_id: amazonProductId,
+    created_by: createdBy
+  };
+
+  const { error } = await supabase.from('product_insights').insert(row);
+
+  if (error) throw error;
+}

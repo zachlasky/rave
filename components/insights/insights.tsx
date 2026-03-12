@@ -1,7 +1,9 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
 
+import { InsightsTable } from './components/insights-table';
 import type { TProductInsight } from '@/lib/services/insights';
 
 type TInsightsProps = {
@@ -12,9 +14,22 @@ type TInsightsProps = {
 };
 
 const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
+  const groupedByDimension = useMemo(() => {
+    const groups = new Map<string, TProductInsight[]>();
+    for (const i of insights) {
+      const dim = i.dimension_name || 'Unknown';
+      if (!groups.has(dim)) groups.set(dim, []);
+      groups.get(dim)!.push(i);
+    }
+    return Array.from(groups.entries()).map(([dimension, items]) => ({
+      dimension,
+      insights: items
+    }));
+  }, [insights]);
+
   return (
-    <div className="flex flex-col gap-12 w-full pt-8 px-6 animate-fade-in-up">
-      <div className="flex items-center justify-between">
+    <div className="px-6 py-8 animate-fade-in-up">
+      <div className="mb-6 flex items-center justify-between">
         <h2 className="font-display text-2xl font-bold text-foreground">
           {productLine && variant ? (
             <>
@@ -45,7 +60,7 @@ const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
         )}
       </div>
 
-      <section>
+      <div className="flex flex-col gap-8">
         {insights.length === 0 ? (
           <p className="text-muted-foreground text-sm">
             No insights yet for this product. Generate from the{' '}
@@ -57,25 +72,14 @@ const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
             tab.
           </p>
         ) : (
-          <div className="flex flex-col gap-4">
-            {insights.map((insight, index) => (
-              <div
-                key={`${insight.dimension_id}-${index}`}
-                className="rounded-lg border border-border bg-card p-4 glow-red">
-                <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
-                  {insight.dimension_name}
-                </span>
-                <p className="mt-2 text-sm text-foreground">{insight.generated_insight}</p>
-                {insight.evidence?.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Evidence: {insight.evidence.join('; ')}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+          groupedByDimension.map(({ dimension, insights: dimensionInsights }) => (
+            <div key={dimension}>
+              <h3 className="font-display text-lg font-semibold text-chart-4 mb-3">{dimension}</h3>
+              <InsightsTable data={dimensionInsights} />
+            </div>
+          ))
         )}
-      </section>
+      </div>
     </div>
   );
 };
