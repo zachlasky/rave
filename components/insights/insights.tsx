@@ -46,7 +46,6 @@ const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
       </div>
 
       <section>
-        <h3 className="text-lg font-semibold mb-4 text-foreground">Negative Insights</h3>
         {insights.length === 0 ? (
           <p className="text-muted-foreground text-sm">No negative insights yet.</p>
         ) : (
