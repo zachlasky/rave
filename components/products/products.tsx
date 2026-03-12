@@ -10,7 +10,7 @@ type TProductsProps = {
 const Products = ({ categoriesData, productsData, productLines }: TProductsProps) => {
   return (
     <div className="px-6 py-8 animate-fade-in-up">
-      <div className="mb-6">
+      <div className="mb-6 flex justify-end">
         <ProductForm categoriesData={categoriesData} productLines={productLines} />
       </div>
 
