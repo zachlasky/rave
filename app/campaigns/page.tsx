@@ -27,29 +27,9 @@ const Page = async ({ searchParams }: TPageProps) => {
     getInsightsFromDb(asin)
   ]);
 
-  if (!insightsData) {
-    return (
-      <div className="px-6 py-8">
-        <h2 className="font-display text-2xl font-bold text-foreground mb-4">
-          {product ? (
-            <>
-              <span className="text-chart-3">Campaigns</span> for {product.product_line} —{' '}
-              {product.variant}
-            </>
-          ) : (
-            <span className="text-chart-3">Campaigns</span>
-          )}
-        </h2>
-        <p className="text-muted-foreground text-sm">
-          No campaigns yet for this product.
-        </p>
-      </div>
-    );
-  }
-
   return (
     <Campaigns
-      campaigns={insightsData.campaigns}
+      campaigns={insightsData?.campaigns ?? []}
       asin={asin}
       productLine={product?.product_line}
       variant={product?.variant}

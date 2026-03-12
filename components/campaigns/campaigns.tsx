@@ -53,7 +53,15 @@ const Campaigns = ({
 
       <section>
         {campaigns.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No campaigns yet.</p>
+          <p className="text-muted-foreground text-sm">
+            No campaigns yet for this product. Generate from the{' '}
+            <Link
+              href={asin ? `/trends?ASIN=${asin}` : '/trends'}
+              className="underline text-chart-2 hover:text-chart-2/80">
+              trends
+            </Link>{' '}
+            tab.
+          </p>
         ) : (
           <div className="flex flex-col gap-4">
             {campaigns.map((campaign, index) => (
