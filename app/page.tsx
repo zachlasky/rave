@@ -13,12 +13,17 @@ const Page = () => {
         <div className="flex flex-wrap gap-4 justify-center pt-4">
           <Link
             href="/products"
-            className="inline-flex items-center justify-center rounded-lg bg-primary px-6 py-3 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity">
+            className="inline-flex items-center justify-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-6 py-3 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
             View Products
           </Link>
           <Link
+            href="/reviews"
+            className="inline-flex items-center justify-center rounded-lg border border-primary/50 bg-primary/10 px-6 py-3 text-sm font-medium text-primary hover:bg-primary/20 transition-colors">
+            Reviews
+          </Link>
+          <Link
             href="/trends"
-            className="inline-flex items-center justify-center rounded-lg border border-border bg-card px-6 py-3 text-sm font-medium text-foreground hover:bg-accent transition-colors">
+            className="inline-flex items-center justify-center rounded-lg border border-chart-2/50 bg-chart-2/10 px-6 py-3 text-sm font-medium text-chart-2 hover:bg-chart-2/20 transition-colors">
             Trends
           </Link>
           <Link

@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import {
   AreaChart,
   Area,
@@ -13,6 +14,9 @@ import {
 
 type TTrendsProps = {
   reviewAnalysisData: Record<string, { name: string; score: number | null }[]>;
+  asin?: string;
+  productLine?: string;
+  variant?: string;
 };
 
 /* Firth theme chart colors — gold, blue, mint, amber, purple */
@@ -47,7 +51,7 @@ const CustomTooltip = ({
   );
 };
 
-const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
+const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps) => {
   const dimensions = Object.entries(reviewAnalysisData).filter(([, data]) =>
     data.some((d) => d.score != null)
   );
@@ -62,17 +66,34 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
 
   return (
     <div className="flex flex-col gap-10 w-full pt-8 px-6 animate-fade-in-up">
-      <h2 className="font-display text-2xl font-bold text-foreground">
-        Trends over the last 12 months
-      </h2>
+      <div className="flex items-center justify-between">
+        <h2 className="font-display text-2xl font-bold text-foreground">
+          {productLine && variant ? (
+            <>
+              <span className="text-chart-2">Trends</span> for {productLine} — {variant}
+            </>
+          ) : (
+            <>
+              <span className="text-chart-2">Trends</span> over the last 12 months
+            </>
+          )}
+        </h2>
+        {asin && (
+          <Link
+            href={`/insights?ASIN=${asin}`}
+            className="inline-flex items-center rounded-lg border border-chart-5/50 bg-chart-5/10 px-4 py-2 text-sm font-medium text-chart-5 hover:bg-chart-5/20 transition-colors">
+            View Insights
+          </Link>
+        )}
+      </div>
 
       {dimensions.map(([dimensionName, dimensionData], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         const gradientId = `trend-gradient-${index}`;
-        return (
+        const ChartCard = (
           <div
             key={dimensionName}
-            className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg transition-all duration-300 hover:border-primary/30 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)]">
+            className={`group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg transition-all duration-300 hover:border-chart-5/50 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)] ${asin ? 'cursor-pointer' : ''}`}>
             {/* Subtle gradient overlay */}
             <div
               className="pointer-events-none absolute inset-0 opacity-30"
@@ -148,6 +169,13 @@ const Trends = ({ reviewAnalysisData }: TTrendsProps) => {
               </ResponsiveContainer>
             </div>
           </div>
+        );
+        return asin ? (
+          <Link key={dimensionName} href={`/insights?ASIN=${asin}`}>
+            {ChartCard}
+          </Link>
+        ) : (
+          ChartCard
         );
       })}
     </div>

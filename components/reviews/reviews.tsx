@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 import { ReviewsSummary } from './components/reviews-summary';
 import { ReviewsTable } from './components/reviews-table';
 
@@ -10,15 +12,22 @@ type TReviewsProps = {
 const Reviews = ({ product, reviewsData, reviewsSummaryData }: TReviewsProps) => {
   return (
     <div className="px-6 py-8 animate-fade-in-up">
-      <h2 className="font-display text-2xl font-bold text-foreground mb-6">
-        Reviews for {product.product_line} — {product.variant}
-      </h2>
+      <div className="flex items-center justify-between mb-6">
+        <h2 className="font-display text-2xl font-bold text-foreground">
+          <span className="text-primary">Reviews</span> for {product.product_line} — {product.variant}
+        </h2>
+        <Link
+          href={`/trends?ASIN=${product.asin}`}
+          className="inline-flex items-center rounded-lg border border-chart-2/50 bg-chart-2/10 px-4 py-2 text-sm font-medium text-chart-2 hover:bg-chart-2/20 transition-colors">
+          View Trends
+        </Link>
+      </div>
 
       <div className="mb-6">
         {reviewsSummaryData && <ReviewsSummary reviewsSummaryData={reviewsSummaryData} />}
       </div>
 
-      <ReviewsTable reviewsData={reviewsData} />
+      <ReviewsTable reviewsData={reviewsData} asin={product.asin} />
     </div>
   );
 };

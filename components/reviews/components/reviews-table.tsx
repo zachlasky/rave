@@ -1,16 +1,19 @@
 'use client';
 
 import { useState, useMemo } from 'react';
+import { useRouter } from 'next/navigation';
 
 import { TablePagination } from '@/components/ui/table-pagination';
 
 type TReviewsTableProps = {
   reviewsData: TReview[];
+  asin: string;
 };
 
 const PAGE_SIZE = 15;
 
-const ReviewsTable = ({ reviewsData }: TReviewsTableProps) => {
+const ReviewsTable = ({ reviewsData, asin }: TReviewsTableProps) => {
+  const router = useRouter();
   const [page, setPage] = useState(1);
 
   const totalPages = Math.ceil(reviewsData.length / PAGE_SIZE);
@@ -45,8 +48,11 @@ const ReviewsTable = ({ reviewsData }: TReviewsTableProps) => {
           </thead>
           <tbody className="bg-card divide-y divide-border">
             {paginatedReviews.map((data) => (
-              <tr key={data.id} className="hover:bg-accent/30 transition-colors">
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground">{data.rating}</td>
+              <tr
+                key={data.id}
+                className="group hover:bg-accent/30 cursor-pointer transition-colors"
+                onClick={() => router.push(`/trends?ASIN=${asin}`)}>
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground group-hover:text-chart-2 transition-colors">{data.rating}</td>
                 <td className="px-6 py-4 text-sm text-foreground">{data.title}</td>
                 <td className="px-6 py-4 text-sm text-muted-foreground max-w-md truncate">{data.text}</td>
               </tr>

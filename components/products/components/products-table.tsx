@@ -56,7 +56,7 @@ const ProductsTable = ({ data }: TProductsTableProps) => {
                 className="hover:bg-accent/50 cursor-pointer transition-colors"
                 key={product.id}
                 onClick={() => router.push(`/reviews?ASIN=${product.asin}`)}>
-                <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground hover:text-primary">
+                <td className="px-6 py-4 whitespace-nowrap text-sm text-foreground hover:text-chart-3">
                   {product.product_line}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-sm text-muted-foreground">
