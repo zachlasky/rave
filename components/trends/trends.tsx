@@ -83,17 +83,17 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
             <Link
               href={`/marketing-campaigns?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-4 py-2 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-              View Marketing Campaigns
+              Marketing Campaigns
             </Link>
             <Link
               href={`/insights?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-2 text-sm font-medium text-chart-4 hover:bg-chart-4/20 transition-colors">
-              View Insights
+              Insights
             </Link>
             <Link
               href={`/reviews?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 transition-colors">
-              View Reviews
+              Reviews
             </Link>
           </div>
         )}

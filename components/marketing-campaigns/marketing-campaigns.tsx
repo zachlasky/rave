@@ -35,17 +35,17 @@ const MarketingCampaigns = ({
             <Link
               href={`/trends?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-chart-2/50 bg-chart-2/10 px-4 py-2 text-sm font-medium text-chart-2 hover:bg-chart-2/20 transition-colors">
-              View Trends
+              Trends
             </Link>
             <Link
               href={`/insights?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-2 text-sm font-medium text-chart-4 hover:bg-chart-4/20 transition-colors">
-              View Insights
+              Insights
             </Link>
             <Link
               href={`/reviews?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 transition-colors">
-              View Reviews
+              Reviews
             </Link>
           </div>
         )}

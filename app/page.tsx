@@ -14,7 +14,7 @@ const Page = () => {
           <Link
             href="/products"
             className="inline-flex items-center justify-center rounded-lg border border-chart-5/50 bg-chart-5/10 px-6 py-3 text-sm font-medium text-chart-5 hover:bg-chart-5/20 transition-colors">
-            View Products
+            Products
           </Link>
           <Link
             href="/trends"
