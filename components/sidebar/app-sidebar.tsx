@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
@@ -33,8 +34,8 @@ const AppSidebar = () => {
     <aside className="fixed left-0 top-0 z-40 flex h-screen w-64 flex-col border-r border-sidebar-border bg-sidebar">
       {/* Logo / Brand */}
       <div className="flex items-center gap-3 p-4">
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary/20 text-primary font-display font-bold">
-          R
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-black">
+          <Image src="/logo.png" alt="Rave" width={30} height={30} className="object-contain" />
         </div>
         <div className="flex flex-col">
           <span className="font-display text-sm font-bold tracking-wide text-sidebar-foreground">
