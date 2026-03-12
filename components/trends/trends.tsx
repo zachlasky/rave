@@ -113,9 +113,16 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
                 background: `radial-gradient(ellipse at 50% 0%, ${color} 0%, transparent 70%)`
               }}
             />
-            <h3 className="relative text-sm font-mono font-medium text-muted-foreground mb-4 uppercase tracking-wider">
-              {dimensionName}
-            </h3>
+            <div className="relative flex items-start justify-between gap-4 mb-4">
+              <h3 className="text-sm font-mono font-medium text-muted-foreground uppercase tracking-wider">
+                {dimensionName}
+              </h3>
+              <button
+                type="button"
+                className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
+                Generate Campaign
+              </button>
+            </div>
             <div className="relative h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart

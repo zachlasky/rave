@@ -5,7 +5,7 @@ const Page = () => {
     <div className="px-6 py-16 animate-fade-in-up">
       <div className="max-w-2xl mx-auto text-center space-y-6">
         <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">
-          Rave
+          RAVE CI
         </h1>
         <p className="text-lg text-muted-foreground">
           AI-powered customer intelligence for products.
