@@ -53,8 +53,9 @@ export default async function RootLayout({
       </head>
       <body className="font-sans antialiased">
         <UserProvider user={user} organization={organization}>
-          <AppSidebar />
-          <div className="ml-64 flex min-h-screen flex-col">
+          {user && <AppSidebar />}
+          <div
+            className={`flex min-h-screen flex-col ${user ? 'ml-64' : ''}`}>
             <header className="flex h-12 shrink-0 items-center justify-end border-b border-border/40 px-4">
               <span className="font-mono text-xs text-muted-foreground tracking-widest">
                 RAVE
