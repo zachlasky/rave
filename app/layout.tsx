@@ -58,7 +58,7 @@ export default async function RootLayout({
             className={`flex min-h-screen flex-col ${user ? 'ml-64' : ''}`}>
             <header className="flex h-12 shrink-0 items-center justify-end border-b border-border/40 px-4">
               <span className="font-mono text-xs text-muted-foreground tracking-widest">
-                RAVE
+                RAVE CI
               </span>
             </header>
             <main id="main-content" className="flex-1 overflow-auto">

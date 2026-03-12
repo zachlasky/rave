@@ -29,10 +29,10 @@ const AppSidebar = () => {
         </div>
         <div className="flex flex-col">
           <span className="font-display text-sm font-bold tracking-wide text-sidebar-foreground">
-            RAVE
+            RAVE CI
           </span>
           <span className="text-[10px] font-mono text-muted-foreground tracking-widest">
-            REVIEWS
+            Product reviews, trends, and AI-powered insights
           </span>
         </div>
       </div>
@@ -45,8 +45,7 @@ const AppSidebar = () => {
         <ul className="space-y-0.5">
           {navItems.map((item) => {
             const isActive =
-              pathname === item.href ||
-              (item.href !== '/' && pathname.startsWith(item.href));
+              pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href));
             const Icon = item.icon;
 
             return (
@@ -57,8 +56,7 @@ const AppSidebar = () => {
                     isActive
                       ? 'bg-sidebar-accent text-sidebar-accent-foreground'
                       : 'text-muted-foreground hover:bg-sidebar-accent/50 hover:text-sidebar-foreground'
-                  }`}
-                >
+                  }`}>
                   <Icon className="h-4 w-4 shrink-0" aria-hidden />
                   {item.label}
                 </Link>
@@ -87,8 +85,7 @@ const AppSidebar = () => {
               <button
                 type="submit"
                 className="rounded p-1.5 text-muted-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-                aria-label="Log out"
-              >
+                aria-label="Log out">
                 <LogOut className="h-4 w-4" />
               </button>
             </form>
@@ -96,8 +93,7 @@ const AppSidebar = () => {
         ) : (
           <Link
             href="/auth/login"
-            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary"
-          >
+            className="flex items-center justify-center gap-2 rounded-lg border border-border bg-secondary/50 px-3 py-2 text-sm font-medium text-foreground hover:bg-secondary">
             Log in
           </Link>
         )}
