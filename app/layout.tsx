@@ -8,7 +8,10 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Rave',
-  description: 'AI-powered customer intelligence for products.'
+  description: 'AI-powered customer intelligence for products.',
+  icons: {
+    icon: '/logo.png'
+  }
 };
 
 export default async function RootLayout({
