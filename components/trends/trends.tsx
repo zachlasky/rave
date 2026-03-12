@@ -102,6 +102,12 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
       {dimensions.map(([dimensionName, dimensionData], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         const gradientId = `trend-gradient-${index}`;
+        const lastMonthScore =
+          dimensionData
+            .slice()
+            .reverse()
+            .find((d) => d.score != null)?.score ?? null;
+        const showCampaign = lastMonthScore != null && lastMonthScore >= 7;
         const ChartCard = (
           <div
             key={dimensionName}
@@ -119,8 +125,12 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
               </h3>
               <button
                 type="button"
-                className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-                Generate Campaign
+                className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
+                  showCampaign
+                    ? 'border-chart-3/50 bg-chart-3/10 text-chart-3 hover:bg-chart-3/20'
+                    : 'border-chart-4/50 bg-chart-4/10 text-chart-4 hover:bg-chart-4/20'
+                }`}>
+                {showCampaign ? 'Generate Campaign' : 'Generate Insight'}
               </button>
             </div>
             <div className="relative h-[280px] w-full">

@@ -90,9 +90,9 @@ const getDataForDimension = (
     }
   });
 
-  // Fixed 12-month window: from 12 months ago through current month (12 points)
+  // Fixed 12-month window: from 11 months ago through current month (12 points)
   const start = new Date();
-  start.setMonth(start.getMonth() - 12);
+  start.setMonth(start.getMonth() - 11);
   start.setDate(1);
   start.setHours(0, 0, 0, 0);
 
