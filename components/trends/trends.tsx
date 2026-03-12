@@ -81,9 +81,9 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
         {asin && (
           <div className="flex items-center gap-2">
             <Link
-              href={`/marketing-campaigns?ASIN=${asin}`}
+              href={`/campaigns?ASIN=${asin}`}
               className="inline-flex items-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-4 py-2 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-              Marketing Campaigns
+              Campaigns
             </Link>
             <Link
               href={`/insights?ASIN=${asin}`}

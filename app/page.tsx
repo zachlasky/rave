@@ -22,9 +22,9 @@ const Page = () => {
             Trends
           </Link>
           <Link
-            href="/marketing-campaigns"
+            href="/campaigns"
             className="inline-flex items-center justify-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-6 py-3 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-            Marketing Campaigns
+            Campaigns
           </Link>
           <Link
             href="/insights"

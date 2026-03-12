@@ -1,4 +1,4 @@
-import { MarketingCampaigns } from '@/components/marketing-campaigns/marketing-campaigns';
+import { Campaigns } from '@/components/campaigns/campaigns';
 import { ProductSelector } from '@/components/product-selector';
 import { checkProductExistsInDb } from '@/lib/services/reviews';
 import { getInsightsFromDb } from '@/lib/services/insights';
@@ -13,10 +13,10 @@ const Page = async ({ searchParams }: TPageProps) => {
   if (!params?.ASIN?.trim()) {
     return (
       <ProductSelector
-        title="Select a product to view marketing campaigns"
-        basePath="/marketing-campaigns"
+        title="Select a product to view campaigns"
+        basePath="/campaigns"
         variant="campaigns"
-        highlightWords={2}
+        highlightWords={1}
       />
     );
   }
@@ -33,22 +33,22 @@ const Page = async ({ searchParams }: TPageProps) => {
         <h2 className="font-display text-2xl font-bold text-foreground mb-4">
           {product ? (
             <>
-              <span className="text-chart-3">Marketing campaigns</span> for {product.product_line} —{' '}
+              <span className="text-chart-3">Campaigns</span> for {product.product_line} —{' '}
               {product.variant}
             </>
           ) : (
-            <span className="text-chart-3">Marketing campaigns</span>
+            <span className="text-chart-3">Campaigns</span>
           )}
         </h2>
         <p className="text-muted-foreground text-sm">
-          No marketing campaigns yet for this product.
+          No campaigns yet for this product.
         </p>
       </div>
     );
   }
 
   return (
-    <MarketingCampaigns
+    <Campaigns
       campaigns={insightsData.campaigns}
       asin={asin}
       productLine={product?.product_line}

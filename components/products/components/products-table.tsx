@@ -109,7 +109,7 @@ const ProductLineTable = ({
                         Trends
                       </Link>
                       <Link
-                        href={`/marketing-campaigns?ASIN=${product.asin}`}
+                        href={`/campaigns?ASIN=${product.asin}`}
                         className="inline-flex items-center rounded border border-chart-3/50 bg-chart-3/10 px-2 py-1 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
                         Campaigns
                       </Link>

@@ -4,7 +4,7 @@ const navItems = [
   { href: '/', label: 'Home' },
   { href: '/products', label: 'Products' },
   { href: '/trends', label: 'Trends' },
-  { href: '/marketing-campaigns', label: 'Marketing Campaigns' },
+  { href: '/campaigns', label: 'Campaigns' },
   { href: '/insights', label: 'Insights' },
   { href: '/reviews', label: 'Reviews' }
 ];

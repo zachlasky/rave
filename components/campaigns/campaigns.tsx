@@ -4,30 +4,30 @@ import Link from 'next/link';
 
 import type { TProductCampaign } from '@/lib/services/insights';
 
-type TMarketingCampaignsProps = {
+type TCampaignsProps = {
   campaigns: TProductCampaign[];
   asin?: string;
   productLine?: string;
   variant?: string;
 };
 
-const MarketingCampaigns = ({
+const Campaigns = ({
   campaigns,
   asin,
   productLine,
   variant
-}: TMarketingCampaignsProps) => {
+}: TCampaignsProps) => {
   return (
     <div className="flex flex-col gap-12 w-full pt-8 px-6 animate-fade-in-up">
       <div className="flex items-center justify-between">
         <h2 className="font-display text-2xl font-bold text-foreground">
           {productLine && variant ? (
             <>
-              <span className="text-chart-3">Marketing Campaigns</span> for {productLine} —{' '}
+              <span className="text-chart-3">Campaigns</span> for {productLine} —{' '}
               {variant}
             </>
           ) : (
-            <span className="text-chart-3">Marketing Campaigns</span>
+            <span className="text-chart-3">Campaigns</span>
           )}
         </h2>
         {asin && (
@@ -53,7 +53,7 @@ const MarketingCampaigns = ({
 
       <section>
         {campaigns.length === 0 ? (
-          <p className="text-muted-foreground text-sm">No marketing campaigns yet.</p>
+          <p className="text-muted-foreground text-sm">No campaigns yet.</p>
         ) : (
           <div className="flex flex-col gap-4">
             {campaigns.map((campaign, index) => (
@@ -80,4 +80,4 @@ const MarketingCampaigns = ({
   );
 };
 
-export { MarketingCampaigns };
+export { Campaigns };

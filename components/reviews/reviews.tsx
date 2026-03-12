@@ -23,9 +23,9 @@ const Reviews = ({ product, reviewsData, reviewsSummaryData }: TReviewsProps) =>
             Trends
           </Link>
           <Link
-            href={`/marketing-campaigns?ASIN=${product.asin}`}
+            href={`/campaigns?ASIN=${product.asin}`}
             className="inline-flex items-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-4 py-2 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-            Marketing Campaigns
+            Campaigns
           </Link>
           <Link
             href={`/insights?ASIN=${product.asin}`}

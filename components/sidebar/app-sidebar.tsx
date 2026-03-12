@@ -20,7 +20,7 @@ const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/products', label: 'Products', icon: Package },
   { href: '/trends', label: 'Trends', icon: TrendingUp },
-  { href: '/marketing-campaigns', label: 'Marketing Campaigns', icon: Megaphone },
+  { href: '/campaigns', label: 'Campaigns', icon: Megaphone },
   { href: '/insights', label: 'Insights', icon: Lightbulb },
   { href: '/reviews', label: 'Reviews', icon: MessageSquare }
 ];
