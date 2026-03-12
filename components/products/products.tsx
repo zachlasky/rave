@@ -20,7 +20,7 @@ const Products = ({
         <h2 className="font-display text-2xl font-bold text-foreground">
           {organizationName ? (
             <>
-              {organizationName} <span className="text-chart-5">products</span>
+              <span className="text-chart-5">Products</span> for {organizationName}
             </>
           ) : (
             <span className="text-chart-5">Products</span>
