@@ -41,7 +41,7 @@ const AppSidebar = () => {
             RAVE CI
           </span>
           <span className="text-[10px] font-mono text-muted-foreground tracking-widest">
-            Product reviews, trends, and AI-powered insights
+            AI-powered customer intelligence for products.
           </span>
         </div>
       </div>

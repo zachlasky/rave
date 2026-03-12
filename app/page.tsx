@@ -8,7 +8,7 @@ const Page = () => {
           Rave
         </h1>
         <p className="text-lg text-muted-foreground">
-          Product reviews, trends, and AI-powered insights.
+          AI-powered customer intelligence for products.
         </p>
         <div className="flex flex-wrap gap-4 justify-center pt-4">
           <Link

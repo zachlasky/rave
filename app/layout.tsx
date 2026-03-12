@@ -8,7 +8,7 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: 'Rave',
-  description: 'Product reviews and insights'
+  description: 'AI-powered customer intelligence for products.'
 };
 
 export default async function RootLayout({

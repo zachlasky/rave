@@ -24,7 +24,7 @@ const LoginForm = () => {
           Rave
         </h1>
         <p className="text-lg text-muted-foreground">
-          Product reviews, trends, and AI-powered insights.
+          AI-powered customer intelligence for products.
         </p>
       </div>
       <div className="w-full max-w-md bg-card rounded-lg border border-border shadow-xl p-8 glow-gold">
