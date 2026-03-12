@@ -102,12 +102,15 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
       {dimensions.map(([dimensionName, dimensionData], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         const gradientId = `trend-gradient-${index}`;
-        const lastMonthScore =
-          dimensionData
-            .slice()
-            .reverse()
-            .find((d) => d.score != null)?.score ?? null;
+        const lastMonthScore = dimensionData.at(-1)?.score ?? null;
+        const prevMonthScore = dimensionData.at(-2)?.score ?? null;
         const showCampaign = lastMonthScore != null && lastMonthScore >= 7;
+        const mom =
+          lastMonthScore != null &&
+          prevMonthScore != null &&
+          prevMonthScore !== 0
+            ? ((lastMonthScore - prevMonthScore) / prevMonthScore) * 100
+            : null;
         const ChartCard = (
           <div
             key={dimensionName}
@@ -120,9 +123,24 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
               }}
             />
             <div className="relative flex items-start justify-between gap-4 mb-4">
-              <h3 className="text-sm font-mono font-medium text-muted-foreground uppercase tracking-wider">
-                {dimensionName}
-              </h3>
+              <div className="min-w-0">
+                <h3 className="text-sm font-mono font-medium text-muted-foreground uppercase tracking-wider">
+                  {dimensionName}
+                </h3>
+                {mom != null && (
+                  <p
+                    className={`mt-1 text-xs font-medium ${
+                      mom > 0
+                        ? 'text-chart-3'
+                        : mom < 0
+                          ? 'text-chart-4'
+                          : 'text-muted-foreground'
+                    }`}>
+                    {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'}{' '}
+                    {Math.abs(mom).toFixed(1)}% MoM
+                  </p>
+                )}
+              </div>
               <button
                 type="button"
                 className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors ${
