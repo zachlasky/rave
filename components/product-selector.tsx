@@ -9,7 +9,7 @@ type TProductSelectorProps = {
 };
 
 const cardVariants = {
-  reviews: 'hover:border-primary/50 hover:bg-accent/30',
+  reviews: 'hover:border-primary/50 hover:bg-primary/20',
   trends: 'hover:border-chart-2/50 hover:bg-chart-2/10',
   insights: 'hover:border-chart-5/50 hover:bg-chart-5/10'
 };

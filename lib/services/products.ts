@@ -49,4 +49,17 @@ const getProductsData = async (): Promise<TProduct[]> => {
   return data;
 };
 
-export { getCategoriesData, getProductsData };
+const getProductLines = async (): Promise<string[]> => {
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from('amazon_products')
+    .select('product_line');
+  if (error) {
+    console.error('Error fetching product lines: ', error);
+    return [];
+  }
+  const lines = [...new Set((data ?? []).map((r) => r.product_line as string))].filter(Boolean);
+  return lines.sort();
+};
+
+export { getCategoriesData, getProductsData, getProductLines };

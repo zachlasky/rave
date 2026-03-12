@@ -5,28 +5,41 @@ import * as Select from '@radix-ui/react-select';
 import { X, Plus, ChevronDown } from 'lucide-react';
 import { useState, FormEvent } from 'react';
 
+import { useRouter } from 'next/navigation';
+
 import { cn } from '@/lib/utils';
 import { createClient } from '@/lib/supabase/client';
 import { useUser } from '@/providers/user-provider';
 
 import { SelectItem } from './select-item';
 
+const CREATE_NEW_VALUE = '__create_new__';
+
 type TProductFormProps = {
   categoriesData: GroupedCategory[];
+  productLines: string[];
 };
 
-const ProductForm = ({ categoriesData }: TProductFormProps) => {
+const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
+  const router = useRouter();
   const { organization, user } = useUser();
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [productLineMode, setProductLineMode] = useState<'select' | 'new'>(
+    productLines.length > 0 ? 'select' : 'new'
+  );
+  const [selectedProductLine, setSelectedProductLine] = useState('');
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
 
     const formData = new FormData(event.currentTarget);
-    const productLine = formData.get('product_line');
+    const productLine =
+      productLineMode === 'new'
+        ? (formData.get('product_line_new') as string)
+        : selectedProductLine || (formData.get('product_line') as string);
     const variant = formData.get('variant');
     const asin = formData.get('asin');
     const categoryId = formData.get('category');
@@ -42,15 +55,27 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
     });
     if (error) {
       console.error('Error inserting product: ', error);
+      setLoading(false);
       return;
     }
 
+    router.refresh();
     setLoading(false);
     setOpen(false);
+    setProductLineMode('select');
+    setSelectedProductLine('');
+  };
+
+  const handleOpenChange = (isOpen: boolean) => {
+    setOpen(isOpen);
+    if (!isOpen) {
+      setProductLineMode(productLines.length > 0 ? 'select' : 'new');
+      setSelectedProductLine('');
+    }
   };
 
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
+    <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>
         <button className="inline-flex items-center justify-center rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
           <Plus className="mr-2 h-4 w-4" />
@@ -80,13 +105,72 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
               <label htmlFor="product_line" className="text-right text-sm font-medium text-foreground">
                 Product Line
               </label>
-              <input
-                id="product_line"
-                name="product_line"
-                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
-                placeholder="e.g. Protein Powder"
-                required
-              />
+              <div className="col-span-3 space-y-2">
+                {productLineMode === 'select' && productLines.length > 0 ? (
+                  <Select.Root
+                    value={selectedProductLine}
+                    onValueChange={(v) => {
+                      if (v === CREATE_NEW_VALUE) {
+                        setProductLineMode('new');
+                        setSelectedProductLine('');
+                      } else {
+                        setSelectedProductLine(v);
+                      }
+                    }}
+                    required>
+                    <Select.Trigger
+                      id="product_line"
+                      className="flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
+                      <Select.Value placeholder="Select or create product line" />
+                      <Select.Icon>
+                        <ChevronDown className="h-4 w-4 opacity-50" />
+                      </Select.Icon>
+                    </Select.Trigger>
+                    <Select.Portal>
+                      <Select.Content className="z-50 min-w-32 overflow-hidden rounded-md border border-border bg-card text-foreground shadow-lg">
+                        <Select.Viewport className="p-1">
+                          {productLines.map((line) => (
+                            <SelectItem key={line} value={line}>
+                              {line}
+                            </SelectItem>
+                          ))}
+                          <Select.Separator className="my-1 h-px bg-border" />
+                          <SelectItem value={CREATE_NEW_VALUE}>
+                            + Create new product line
+                          </SelectItem>
+                        </Select.Viewport>
+                      </Select.Content>
+                    </Select.Portal>
+                  </Select.Root>
+                ) : (
+                  <div className="flex gap-2">
+                    <input
+                      id="product_line_new"
+                      name="product_line_new"
+                      className="flex h-10 flex-1 rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background"
+                      placeholder="e.g. Protein Powder"
+                      required
+                      autoFocus={productLineMode === 'new'}
+                    />
+                    {productLines.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setProductLineMode('select')}
+                        className="rounded-md border border-border px-3 py-2 text-sm text-muted-foreground hover:text-foreground">
+                        Cancel
+                      </button>
+                    )}
+                  </div>
+                )}
+                {productLines.length === 0 && (
+                  <p className="text-xs text-muted-foreground">
+                    Enter a new product line name.
+                  </p>
+                )}
+              </div>
+              {productLineMode === 'select' && selectedProductLine && (
+                <input type="hidden" name="product_line" value={selectedProductLine} />
+              )}
             </div>
             <div className="grid grid-cols-4 items-center gap-4">
               <label htmlFor="variant" className="text-right text-sm font-medium text-foreground">
@@ -119,7 +203,7 @@ const ProductForm = ({ categoriesData }: TProductFormProps) => {
               <Select.Root name="category" required>
                 <Select.Trigger
                   id="category"
-                  className="col-span-3 flex h-10 w-full items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
+                  className="col-span-3 flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
                   <Select.Value placeholder="Select a category" />
                   <Select.Icon>
                     <ChevronDown className="h-4 w-4 opacity-50" />
