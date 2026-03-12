@@ -77,7 +77,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
   return (
     <Dialog.Root open={open} onOpenChange={handleOpenChange}>
       <Dialog.Trigger asChild>
-        <button className="inline-flex items-center justify-center rounded-lg bg-chart-3 px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-chart-3 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
+        <button className="inline-flex items-center justify-center rounded-lg bg-chart-5 px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-chart-5 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
           <Plus className="mr-2 h-4 w-4" />
           Add Product
         </button>
@@ -120,7 +120,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
                     required>
                     <Select.Trigger
                       id="product_line"
-                      className="flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
+                      className="flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
                       <Select.Value placeholder="Select or create product line" />
                       <Select.Icon>
                         <ChevronDown className="h-4 w-4 opacity-50" />
@@ -147,7 +147,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
                     <input
                       id="product_line_new"
                       name="product_line_new"
-                      className="flex h-10 flex-1 rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background"
+                      className="flex h-10 flex-1 rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background"
                       placeholder="e.g. Protein Powder"
                       required
                       autoFocus={productLineMode === 'new'}
@@ -179,7 +179,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
               <input
                 id="variant"
                 name="variant"
-                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. Chocolate Flavor"
                 required
               />
@@ -191,7 +191,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
               <input
                 id="asin"
                 name="asin"
-                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
+                className="col-span-3 flex h-10 w-full rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50"
                 placeholder="e.g. B00..."
                 required
               />
@@ -203,7 +203,7 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
               <Select.Root name="category" required>
                 <Select.Trigger
                   id="category"
-                  className="col-span-3 flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
+                  className="col-span-3 flex h-10 w-full cursor-pointer items-center justify-between rounded-md border border-input bg-input px-3 py-2 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background disabled:cursor-not-allowed disabled:opacity-50 data-[placeholder]:text-muted-foreground">
                   <Select.Value placeholder="Select a category" />
                   <Select.Icon>
                     <ChevronDown className="h-4 w-4 opacity-50" />
@@ -240,13 +240,13 @@ const ProductForm = ({ categoriesData, productLines }: TProductFormProps) => {
               <button
                 type="submit"
                 disabled={loading}
-                className="inline-flex items-center justify-center rounded-lg bg-chart-3 px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-chart-3 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
+                className="inline-flex items-center justify-center rounded-lg bg-chart-5 px-4 py-2 text-sm font-medium text-primary-foreground hover:opacity-90 transition-opacity focus-visible:ring-2 focus-visible:ring-chart-5 focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50">
                 {loading ? 'Submitting...' : 'Submit'}
               </button>
             </div>
           </form>
           <Dialog.Close asChild>
-            <button className="absolute right-4 top-4 rounded-sm opacity-70 text-muted-foreground hover:text-foreground transition-colors hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-chart-3 focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none">
+            <button className="absolute right-4 top-4 rounded-sm opacity-70 text-muted-foreground hover:text-foreground transition-colors hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-chart-5 focus:ring-offset-2 focus:ring-offset-background disabled:pointer-events-none">
               <X className="h-4 w-4" />
               <span className="sr-only">Close</span>
             </button>

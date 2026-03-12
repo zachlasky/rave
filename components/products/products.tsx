@@ -5,12 +5,27 @@ type TProductsProps = {
   categoriesData: GroupedCategory[];
   productsData: TProduct[];
   productLines: string[];
+  organizationName: string | null;
 };
 
-const Products = ({ categoriesData, productsData, productLines }: TProductsProps) => {
+const Products = ({
+  categoriesData,
+  productsData,
+  productLines,
+  organizationName
+}: TProductsProps) => {
   return (
     <div className="px-6 py-8 animate-fade-in-up">
-      <div className="mb-6 flex justify-end">
+      <div className="mb-6 flex items-center justify-between">
+        <h2 className="font-display text-2xl font-bold text-foreground">
+          {organizationName ? (
+            <>
+              {organizationName} <span className="text-chart-5">products</span>
+            </>
+          ) : (
+            <span className="text-chart-5">Products</span>
+          )}
+        </h2>
         <ProductForm categoriesData={categoriesData} productLines={productLines} />
       </div>
 

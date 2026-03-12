@@ -79,11 +79,23 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
           )}
         </h2>
         {asin && (
-          <Link
-            href={`/insights?ASIN=${asin}`}
-            className="inline-flex items-center rounded-lg border border-chart-5/50 bg-chart-5/10 px-4 py-2 text-sm font-medium text-chart-5 hover:bg-chart-5/20 transition-colors">
-            View Insights
-          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/marketing-campaigns?ASIN=${asin}`}
+              className="inline-flex items-center rounded-lg border border-chart-3/50 bg-chart-3/10 px-4 py-2 text-sm font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
+              View Marketing Campaigns
+            </Link>
+            <Link
+              href={`/insights?ASIN=${asin}`}
+              className="inline-flex items-center rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-2 text-sm font-medium text-chart-4 hover:bg-chart-4/20 transition-colors">
+              View Insights
+            </Link>
+            <Link
+              href={`/reviews?ASIN=${asin}`}
+              className="inline-flex items-center rounded-lg border border-primary/50 bg-primary/10 px-4 py-2 text-sm font-medium text-primary hover:bg-primary/20 transition-colors">
+              View Reviews
+            </Link>
+          </div>
         )}
       </div>
 
@@ -93,7 +105,7 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
         const ChartCard = (
           <div
             key={dimensionName}
-            className={`group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg transition-all duration-300 hover:border-chart-5/50 hover:shadow-[0_0_30px_rgba(0,0,0,0.3)] ${asin ? 'cursor-pointer' : ''}`}>
+            className="group relative overflow-hidden rounded-xl border border-border bg-card p-6 shadow-lg transition-all duration-300">
             {/* Subtle gradient overlay */}
             <div
               className="pointer-events-none absolute inset-0 opacity-30"
@@ -170,13 +182,7 @@ const Trends = ({ reviewAnalysisData, asin, productLine, variant }: TTrendsProps
             </div>
           </div>
         );
-        return asin ? (
-          <Link key={dimensionName} href={`/insights?ASIN=${asin}`}>
-            {ChartCard}
-          </Link>
-        ) : (
-          ChartCard
-        );
+        return <div key={dimensionName}>{ChartCard}</div>;
       })}
     </div>
   );

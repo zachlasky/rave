@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 
 import { Products } from '@/components/products/products';
+import { getOrganizationForCurrentUser } from '@/lib/services/organization';
 import {
   getCategoriesData,
   getProductLines,
@@ -8,10 +9,11 @@ import {
 } from '@/lib/services/products';
 
 const Page = async () => {
-  const [categoriesData, productsData, productLines] = await Promise.all([
+  const [categoriesData, productsData, productLines, organization] = await Promise.all([
     getCategoriesData(),
     getProductsData(),
-    getProductLines()
+    getProductLines(),
+    getOrganizationForCurrentUser()
   ]);
 
   return (
@@ -20,6 +22,7 @@ const Page = async () => {
         categoriesData={categoriesData}
         productsData={productsData}
         productLines={productLines}
+        organizationName={organization?.name ?? null}
       />
     </Suspense>
   );

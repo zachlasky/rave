@@ -3,7 +3,15 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
-import { Home, Package, TrendingUp, Lightbulb, MessageSquare, LogOut } from 'lucide-react';
+import {
+  Home,
+  Lightbulb,
+  LogOut,
+  Megaphone,
+  MessageSquare,
+  Package,
+  TrendingUp
+} from 'lucide-react';
 
 import { logout } from '@/app/auth/actions';
 import { useUser } from '@/providers/user-provider';
@@ -11,9 +19,10 @@ import { useUser } from '@/providers/user-provider';
 const navItems = [
   { href: '/', label: 'Home', icon: Home },
   { href: '/products', label: 'Products', icon: Package },
-  { href: '/reviews', label: 'Reviews', icon: MessageSquare },
   { href: '/trends', label: 'Trends', icon: TrendingUp },
-  { href: '/insights', label: 'Insights', icon: Lightbulb }
+  { href: '/marketing-campaigns', label: 'Marketing Campaigns', icon: Megaphone },
+  { href: '/insights', label: 'Insights', icon: Lightbulb },
+  { href: '/reviews', label: 'Reviews', icon: MessageSquare }
 ];
 
 const AppSidebar = () => {
