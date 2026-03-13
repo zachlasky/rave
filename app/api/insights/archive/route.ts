@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
 
+/** An insight cannot be both archived and favorited. Archiving clears saved_by. */
 export async function POST(request: Request) {
   try {
     const body = await request.json();

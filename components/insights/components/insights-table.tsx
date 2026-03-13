@@ -53,6 +53,18 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
     }
   };
 
+  const formatCreated = (createdAt: string | null) => {
+    if (!createdAt) return '—';
+    try {
+      return new Date(createdAt).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric'
+      });
+    } catch {
+      return '—';
+    }
+  };
+
   if (data.length === 0) return null;
 
   return (
@@ -73,6 +85,11 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
               </th>
               <th
                 scope="col"
+                className="px-6 py-3 text-left text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
+                Created
+              </th>
+              <th
+                scope="col"
                 className="px-6 py-3 text-right text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
                 Actions
               </th>
@@ -86,6 +103,9 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
                 <td className="px-6 py-4 text-sm text-foreground">{insight.generated_insight}</td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">
                   {insight.evidence?.length ? insight.evidence.join('; ') : '—'}
+                </td>
+                <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                  {formatCreated(insight.created_at)}
                 </td>
                 <td className="px-6 py-4 whitespace-nowrap text-right">
                   <div className="flex items-center justify-end gap-1">

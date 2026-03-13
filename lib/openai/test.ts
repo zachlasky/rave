@@ -68,7 +68,7 @@ type TProductInsightRow = {
   amazon_product_id: string;
   campaigns: TMarketingCampaign[];
   insights: TInsightRow[];
-  updated_at: string;
+  created_at: string;
 };
 
 // --- Config ---
@@ -102,28 +102,28 @@ const getProductsWithAnalyses = async (limit: number): Promise<{ id: string; asi
 
   const { data: existingInsights } = await supabase
     .from('product_insights')
-    .select('amazon_product_id, updated_at')
+    .select('amazon_product_id, created_at')
     .in('amazon_product_id', uniqueIds);
 
-  const updatedByProduct = new Map<string, string>();
+  const createdByProduct = new Map<string, string>();
   for (const row of existingInsights ?? []) {
-    updatedByProduct.set(row.amazon_product_id, row.updated_at);
+    createdByProduct.set(row.amazon_product_id, row.created_at);
   }
 
   const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
   const eligibleIds = uniqueIds.filter((id) => {
-    const updatedAt = updatedByProduct.get(id);
-    if (!updatedAt) return true; // never processed
-    return new Date(updatedAt).getTime() < cutoff;
+    const createdAt = createdByProduct.get(id);
+    if (!createdAt) return true; // never processed
+    return new Date(createdAt).getTime() < cutoff;
   });
 
   const sortedIds = [...eligibleIds].sort((a, b) => {
-    const aUpdated = updatedByProduct.get(a);
-    const bUpdated = updatedByProduct.get(b);
-    if (!aUpdated && !bUpdated) return 0;
-    if (!aUpdated) return -1;
-    if (!bUpdated) return 1;
-    return new Date(aUpdated).getTime() - new Date(bUpdated).getTime();
+    const aCreated = createdByProduct.get(a);
+    const bCreated = createdByProduct.get(b);
+    if (!aCreated && !bCreated) return 0;
+    if (!aCreated) return -1;
+    if (!bCreated) return 1;
+    return new Date(aCreated).getTime() - new Date(bCreated).getTime();
   });
   const idsToProcess = sortedIds.slice(0, limit);
 
@@ -396,7 +396,7 @@ async function run() {
           amazon_product_id: product.id,
           campaigns,
           insights,
-          updated_at: new Date().toISOString()
+          created_at: new Date().toISOString()
         };
       } catch (err) {
         console.error(`Failed to generate insights for product ${product.id}:`, err);

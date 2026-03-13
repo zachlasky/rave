@@ -10,6 +10,7 @@ export type TProductInsight = {
   generated_insight: string;
   saved_by: string | null;
   archived_by: string | null;
+  created_at: string | null;
 };
 
 /** Generated insight shape (before insert; no created_by) */
@@ -28,7 +29,7 @@ export type TProductInsightsRow = {
   id: string;
   amazon_product_id: string;
   insights: TProductInsight[];
-  updated_at: string;
+  created_at: string;
 };
 
 const parseJsonArray = <T>(value: unknown): T[] => {
@@ -48,6 +49,7 @@ type TInsightDbRow = TInsightRow & {
   id?: string;
   saved_by?: string | null;
   archived_by?: string | null;
+  created_at?: string | null;
 };
 
 const mapInsightRowToProductInsight = (row: TInsightDbRow): TProductInsight => ({
@@ -57,7 +59,8 @@ const mapInsightRowToProductInsight = (row: TInsightDbRow): TProductInsight => (
   generated_insight: row.insight?.text ?? '',
   evidence: Array.isArray(row.evidence) ? row.evidence : [],
   saved_by: row.saved_by ?? null,
-  archived_by: row.archived_by ?? null
+  archived_by: row.archived_by ?? null,
+  created_at: row.created_at ?? null
 });
 
 type TInsightsFilter = 'default' | 'favorites' | 'archived';
@@ -82,7 +85,7 @@ const fetchInsightsWithFilter = async (
   let query = supabase
     .from('product_insights')
     .select(
-      'id, amazon_product_id, evidence, dimension_id, insight, created_by, saved_by, archived_by, updated_at'
+      'id, amazon_product_id, evidence, dimension_id, insight, created_by, saved_by, archived_by, created_at'
     )
     .eq('amazon_product_id', product.id);
 
@@ -115,7 +118,8 @@ const fetchInsightsWithFilter = async (
             typeof row.insight === 'object' ? row.insight : { text: String(row.insight ?? '') },
           created_by: row.created_by,
           saved_by: row.saved_by ?? null,
-          archived_by: row.archived_by ?? null
+          archived_by: row.archived_by ?? null,
+          created_at: row.created_at ?? null
         } as TInsightDbRow)
       );
     }
@@ -125,6 +129,7 @@ const fetchInsightsWithFilter = async (
         id?: string;
         saved_by?: string | null;
         archived_by?: string | null;
+        created_at?: string | null;
       };
       const rawInsights = parseJsonArray<RawItem>(row.insight);
       for (const item of rawInsights) {
@@ -132,19 +137,22 @@ const fetchInsightsWithFilter = async (
           const id = item.id ?? row.id;
           const savedBy = item.saved_by ?? null;
           const archivedBy = item.archived_by ?? null;
+          const createdAt = item.created_at ?? row.created_at ?? null;
           const mapped =
             'insight' in item && 'dimension_id' in item
               ? mapInsightRowToProductInsight({
                   ...item,
                   id,
                   saved_by: savedBy,
-                  archived_by: archivedBy
+                  archived_by: archivedBy,
+                  created_at: createdAt
                 } as TInsightDbRow)
               : {
                   ...(item as TProductInsight),
                   id: id ?? '',
                   saved_by: savedBy,
-                  archived_by: archivedBy
+                  archived_by: archivedBy,
+                  created_at: createdAt
                 };
           insights.push(mapped);
         }
@@ -152,12 +160,18 @@ const fetchInsightsWithFilter = async (
     }
   }
 
+  insights.sort((a, b) => {
+    const aAt = a.created_at ? new Date(a.created_at).getTime() : 0;
+    const bAt = b.created_at ? new Date(b.created_at).getTime() : 0;
+    return bAt - aAt;
+  });
+
   const firstRow = rows?.[0];
   return {
     id: firstRow?.id ?? '',
     amazon_product_id: product.id,
     insights,
-    updated_at: firstRow?.updated_at ?? ''
+    created_at: firstRow?.created_at ?? ''
   };
 };
 
@@ -169,38 +183,38 @@ export { getInsightsFromDb, getFavoriteInsightsFromDb, getArchivedInsightsFromDb
 
 const REGENERATE_INTERVAL_DAYS = 7;
 
-/** Returns the most recent updated_at for an insight on this dimension, or null if none. */
-const getInsightLastUpdatedAt = async (
+/** Returns the most recent created_at for an insight on this dimension, or null if none. */
+const getInsightLastCreatedAt = async (
   amazonProductId: string,
   dimensionId: string
 ): Promise<string | null> => {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from('product_insights')
-    .select('updated_at')
+    .select('created_at')
     .eq('amazon_product_id', amazonProductId)
     .eq('dimension_id', dimensionId)
-    .not('updated_at', 'is', null)
-    .order('updated_at', { ascending: false })
+    .not('created_at', 'is', null)
+    .order('created_at', { ascending: false })
     .limit(1);
 
   if (error || !data?.length) return null;
-  return data[0]?.updated_at ?? null;
+  return data[0]?.created_at ?? null;
 };
 
-/** Returns true if a new insight can be generated (no existing insight or last updated > 7 days ago). */
+/** Returns true if a new insight can be generated (no existing insight or last created > 7 days ago). */
 export async function canGenerateInsight(
   amazonProductId: string,
   dimensionId: string
-): Promise<{ allowed: boolean; lastUpdatedAt: string | null }> {
-  const lastUpdated = await getInsightLastUpdatedAt(amazonProductId, dimensionId);
-  if (!lastUpdated) return { allowed: true, lastUpdatedAt: null };
+): Promise<{ allowed: boolean; lastCreatedAt: string | null }> {
+  const lastCreated = await getInsightLastCreatedAt(amazonProductId, dimensionId);
+  if (!lastCreated) return { allowed: true, lastCreatedAt: null };
 
   const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
-  const updatedAtMs = new Date(lastUpdated).getTime();
+  const createdAtMs = new Date(lastCreated).getTime();
   return {
-    allowed: updatedAtMs < cutoff,
-    lastUpdatedAt: lastUpdated
+    allowed: createdAtMs < cutoff,
+    lastCreatedAt: lastCreated
   };
 }
 
@@ -209,36 +223,36 @@ export const INSIGHT_REGENERATE_DAYS = REGENERATE_INTERVAL_DAYS;
 /** Returns cooldown info per dimension name for the product. Used by trends UI. */
 export async function getDimensionCooldowns(
   asin: string
-): Promise<Record<string, { canGenerate: boolean; lastUpdatedAt: string | null }>> {
+): Promise<Record<string, { canGenerate: boolean; lastCreatedAt: string | null }>> {
   const insightsData = await getInsightsFromDb(asin);
   if (!insightsData?.amazon_product_id) return {};
 
   const supabase = await createClient();
   const { data: rows } = await supabase
     .from('product_insights')
-    .select('dimension_id, insight, updated_at')
+    .select('dimension_id, insight, created_at')
     .eq('amazon_product_id', insightsData.amazon_product_id)
     .not('insight', 'is', null)
     .not('dimension_id', 'is', null)
-    .not('updated_at', 'is', null);
+    .not('created_at', 'is', null);
 
   const cutoff = Date.now() - REGENERATE_INTERVAL_DAYS * 24 * 60 * 60 * 1000;
-  const result: Record<string, { canGenerate: boolean; lastUpdatedAt: string | null }> = {};
+  const result: Record<string, { canGenerate: boolean; lastCreatedAt: string | null }> = {};
 
   for (const row of rows ?? []) {
     const insight = typeof row.insight === 'object' ? row.insight : null;
     const dimensionName = (insight as { dimension_name?: string })?.dimension_name;
     if (!dimensionName) continue;
 
-    const updatedAt = row.updated_at as string;
-    const updatedAtMs = new Date(updatedAt).getTime();
-    const canGenerate = updatedAtMs < cutoff;
+    const createdAt = row.created_at as string;
+    const createdAtMs = new Date(createdAt).getTime();
+    const canGenerate = createdAtMs < cutoff;
 
     if (
       !(dimensionName in result) ||
-      new Date(updatedAt) > new Date(result[dimensionName].lastUpdatedAt ?? '')
+      new Date(createdAt) > new Date(result[dimensionName].lastCreatedAt ?? '')
     ) {
-      result[dimensionName] = { canGenerate, lastUpdatedAt: updatedAt };
+      result[dimensionName] = { canGenerate, lastCreatedAt: createdAt };
     }
   }
 

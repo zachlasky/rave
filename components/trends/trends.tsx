@@ -17,7 +17,7 @@ import type { TChartData } from '@/lib/services/trends';
 
 type TDimensionCooldown = {
   canGenerate: boolean;
-  lastUpdatedAt: string | null;
+  lastCreatedAt: string | null;
 };
 
 type TTrendsProps = {
@@ -60,8 +60,8 @@ const CustomTooltip = ({
   );
 };
 
-const formatCooldownMessage = (lastUpdatedAt: string) => {
-  const date = new Date(lastUpdatedAt);
+const formatCooldownMessage = (lastCreatedAt: string) => {
+  const date = new Date(lastCreatedAt);
   const nextAvailable = new Date(date);
   nextAvailable.setDate(nextAvailable.getDate() + 7);
   const daysLeft = Math.ceil((nextAvailable.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
@@ -213,12 +213,12 @@ const Trends = ({
                     type="button"
                     disabled={!!generating || !dimensionId || onCooldown}
                     onClick={() => handleGenerateInsight(dimensionId)}
-                    title={onCooldown && cooldown?.lastUpdatedAt ? formatCooldownMessage(cooldown.lastUpdatedAt) : undefined}
+                    title={onCooldown && cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : undefined}
                     className="shrink-0 rounded-lg border border-chart-4/50 bg-chart-4/10 px-3 py-1.5 text-xs font-medium text-chart-4 hover:bg-chart-4/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
                     {generating === dimensionId
                       ? 'Generating…'
                       : onCooldown
-                        ? `Generate Insight (${cooldown?.lastUpdatedAt ? formatCooldownMessage(cooldown.lastUpdatedAt) : '7d cooldown'})`
+                        ? `Generate Insight (${cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : '7d cooldown'})`
                         : 'Generate Insight'}
                   </button>
                 );

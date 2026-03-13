@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 
 import { createClient } from '@/lib/supabase/server';
 
+/** An insight cannot be both archived and favorited. Favoriting clears archived_by. */
 export async function POST(request: Request) {
   try {
     const body = await request.json();
@@ -33,9 +34,12 @@ export async function POST(request: Request) {
 
     const isSaved = row.saved_by === user.id;
     const newSavedBy = isSaved ? null : user.id;
+    const updates = newSavedBy
+      ? { saved_by: newSavedBy, archived_by: null }
+      : { saved_by: newSavedBy };
     const { data: updated, error } = await supabase
       .from('product_insights')
-      .update({ saved_by: newSavedBy })
+      .update(updates)
       .eq('id', insightId.trim())
       .select('id, saved_by')
       .maybeSingle();

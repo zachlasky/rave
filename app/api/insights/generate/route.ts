@@ -71,15 +71,15 @@ export async function POST(request: Request) {
       );
     }
 
-    const { allowed, lastUpdatedAt } = await canGenerateInsight(
+    const { allowed, lastCreatedAt } = await canGenerateInsight(
       product.id,
       productCategoryDimensionId
     );
-    if (!allowed && lastUpdatedAt) {
+    if (!allowed && lastCreatedAt) {
       return NextResponse.json(
         {
           error: 'An insight for this dimension was generated recently. Wait at least 7 days before generating again.',
-          lastUpdatedAt
+          lastCreatedAt
         },
         { status: 429 }
       );
