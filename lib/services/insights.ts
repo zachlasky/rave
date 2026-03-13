@@ -3,10 +3,13 @@ import OpenAI from 'openai';
 import { createClient } from '@/lib/supabase/server';
 
 export type TProductInsight = {
+  id: string;
   evidence: string[];
   dimension_id: string;
   dimension_name: string;
   generated_insight: string;
+  saved_by: string | null;
+  archived_by: string | null;
 };
 
 /** Generated insight shape (before insert; no created_by) */
@@ -21,17 +24,9 @@ export type TInsightRow = TGeneratedInsight & {
   created_by: string;
 };
 
-export type TProductCampaign = {
-  evidence: string[];
-  dimension_id: string;
-  dimension_name: string;
-  generated_ad: string;
-};
-
 export type TProductInsightsRow = {
   id: string;
   amazon_product_id: string;
-  campaigns: TProductCampaign[];
   insights: TProductInsight[];
   updated_at: string;
 };
@@ -49,14 +44,28 @@ const parseJsonArray = <T>(value: unknown): T[] => {
   return [];
 };
 
-const mapInsightRowToProductInsight = (row: TInsightRow): TProductInsight => ({
+type TInsightDbRow = TInsightRow & {
+  id?: string;
+  saved_by?: string | null;
+  archived_by?: string | null;
+};
+
+const mapInsightRowToProductInsight = (row: TInsightDbRow): TProductInsight => ({
+  id: row.id ?? '',
   dimension_id: row.dimension_id,
   dimension_name: row.insight?.dimension_name ?? '',
   generated_insight: row.insight?.text ?? '',
-  evidence: Array.isArray(row.evidence) ? row.evidence : []
+  evidence: Array.isArray(row.evidence) ? row.evidence : [],
+  saved_by: row.saved_by ?? null,
+  archived_by: row.archived_by ?? null
 });
 
-const getInsightsFromDb = async (asin: string): Promise<TProductInsightsRow | null> => {
+type TInsightsFilter = 'default' | 'favorites' | 'archived';
+
+const fetchInsightsWithFilter = async (
+  asin: string,
+  filter: TInsightsFilter
+): Promise<TProductInsightsRow | null> => {
   const supabase = await createClient();
 
   const { data: product, error: productError } = await supabase
@@ -70,42 +79,74 @@ const getInsightsFromDb = async (asin: string): Promise<TProductInsightsRow | nu
     return null;
   }
 
-  const { data: rows, error } = await supabase
+  let query = supabase
     .from('product_insights')
-    .select('id, amazon_product_id, campaigns, insights, evidence, dimension_id, insight, created_by, updated_at')
+    .select(
+      'id, amazon_product_id, evidence, dimension_id, insight, created_by, saved_by, archived_by, updated_at'
+    )
     .eq('amazon_product_id', product.id);
+
+  if (filter === 'archived') {
+    query = query.not('archived_by', 'is', null);
+  } else {
+    query = query.is('archived_by', null);
+    if (filter === 'favorites') {
+      query = query.not('saved_by', 'is', null);
+    }
+  }
+
+  const { data: rows, error } = await query;
 
   if (error) {
     console.error('Error fetching product insights:', error);
     return null;
   }
 
-  let campaigns: TProductCampaign[] = [];
   const insights: TProductInsight[] = [];
 
   for (const row of rows ?? []) {
     if (row.insight != null && row.dimension_id != null && row.created_by != null) {
       insights.push(
         mapInsightRowToProductInsight({
+          id: row.id,
           evidence: Array.isArray(row.evidence) ? row.evidence : [],
           dimension_id: row.dimension_id,
-          insight: typeof row.insight === 'object' ? row.insight : { text: String(row.insight ?? '') },
-          created_by: row.created_by
-        } as TInsightRow)
+          insight:
+            typeof row.insight === 'object' ? row.insight : { text: String(row.insight ?? '') },
+          created_by: row.created_by,
+          saved_by: row.saved_by ?? null,
+          archived_by: row.archived_by ?? null
+        } as TInsightDbRow)
       );
     }
-    if (row.campaigns != null && campaigns.length === 0) {
-      campaigns = parseJsonArray<TProductCampaign>(row.campaigns);
-    }
-    if (row.insights != null) {
-      const rawInsights = parseJsonArray<TInsightRow | TProductInsight>(row.insights);
+
+    if (row.insight != null) {
+      type RawItem = (TInsightRow | TProductInsight) & {
+        id?: string;
+        saved_by?: string | null;
+        archived_by?: string | null;
+      };
+      const rawInsights = parseJsonArray<RawItem>(row.insight);
       for (const item of rawInsights) {
         if ('created_by' in item && item.created_by != null) {
-          insights.push(
+          const id = item.id ?? row.id;
+          const savedBy = item.saved_by ?? null;
+          const archivedBy = item.archived_by ?? null;
+          const mapped =
             'insight' in item && 'dimension_id' in item
-              ? mapInsightRowToProductInsight(item as TInsightRow)
-              : (item as TProductInsight)
-          );
+              ? mapInsightRowToProductInsight({
+                  ...item,
+                  id,
+                  saved_by: savedBy,
+                  archived_by: archivedBy
+                } as TInsightDbRow)
+              : {
+                  ...(item as TProductInsight),
+                  id: id ?? '',
+                  saved_by: savedBy,
+                  archived_by: archivedBy
+                };
+          insights.push(mapped);
         }
       }
     }
@@ -115,13 +156,16 @@ const getInsightsFromDb = async (asin: string): Promise<TProductInsightsRow | nu
   return {
     id: firstRow?.id ?? '',
     amazon_product_id: product.id,
-    campaigns,
     insights,
     updated_at: firstRow?.updated_at ?? ''
   };
 };
 
-export { getInsightsFromDb };
+const getInsightsFromDb = (asin: string) => fetchInsightsWithFilter(asin, 'default');
+const getFavoriteInsightsFromDb = (asin: string) => fetchInsightsWithFilter(asin, 'favorites');
+const getArchivedInsightsFromDb = (asin: string) => fetchInsightsWithFilter(asin, 'archived');
+
+export { getInsightsFromDb, getFavoriteInsightsFromDb, getArchivedInsightsFromDb };
 
 const REGENERATE_INTERVAL_DAYS = 7;
 
@@ -190,7 +234,10 @@ export async function getDimensionCooldowns(
     const updatedAtMs = new Date(updatedAt).getTime();
     const canGenerate = updatedAtMs < cutoff;
 
-    if (!(dimensionName in result) || new Date(updatedAt) > new Date(result[dimensionName].lastUpdatedAt ?? '')) {
+    if (
+      !(dimensionName in result) ||
+      new Date(updatedAt) > new Date(result[dimensionName].lastUpdatedAt ?? '')
+    ) {
       result[dimensionName] = { canGenerate, lastUpdatedAt: updatedAt };
     }
   }

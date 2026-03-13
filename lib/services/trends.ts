@@ -178,7 +178,9 @@ type TAnalysisDimension = {
   reasons: string[];
 };
 
-/** Fetches dimension name and evidence by dimension id for a product. Uses most recent analysis. */
+const ANALYSIS_WINDOW_DAYS = 30;
+
+/** Fetches dimension name and evidence by dimension id. Aggregates evidence from multiple analyses (last 30 days) so we have more quotes when a single analysis has empty evidence. */
 const getDimensionById = async (
   asin: string,
   dimensionId: string
@@ -193,26 +195,38 @@ const getDimensionById = async (
 
   if (productError || !product?.id) return null;
 
+  const cutoff = new Date();
+  cutoff.setDate(cutoff.getDate() - ANALYSIS_WINDOW_DAYS);
+  const cutoffIso = cutoff.toISOString().split('T')[0];
+
   const { data: rows, error } = await supabase
     .from('amazon_review_analysis')
     .select('dimensions')
     .eq('amazon_product_id', product.id)
-    .order('review_date', { ascending: false })
-    .limit(1);
+    .gte('review_date', cutoffIso);
 
   if (error || !rows?.length) return null;
 
-  const dimensions = typeof rows[0].dimensions === 'string'
-    ? (JSON.parse(rows[0].dimensions) as TAnalysisDimension[])
-    : (rows[0].dimensions as TAnalysisDimension[]);
+  let dimensionName = '';
+  const evidenceSet = new Set<string>();
 
-  const dim = dimensions?.find((d) => d.id === dimensionId);
-  if (!dim) return null;
+  for (const row of rows) {
+    const dimensions = typeof row.dimensions === 'string'
+      ? (JSON.parse(row.dimensions) as TAnalysisDimension[])
+      : (row.dimensions as TAnalysisDimension[]);
+    const dim = dimensions?.find((d) => d.id === dimensionId);
+    if (!dim) continue;
+    if (!dimensionName) dimensionName = dim.name ?? '';
+    const ev = Array.isArray(dim.evidence) ? dim.evidence.filter(Boolean) : [];
+    ev.forEach((e) => evidenceSet.add(e));
+  }
+
+  if (!dimensionName) return null;
 
   return {
-    id: dim.id,
-    name: dim.name,
-    evidence: Array.isArray(dim.evidence) ? dim.evidence : []
+    id: dimensionId,
+    name: dimensionName,
+    evidence: [...evidenceSet].slice(0, 10)
   };
 };
 

@@ -6,14 +6,17 @@ import { useMemo } from 'react';
 import { InsightsTable } from './components/insights-table';
 import type { TProductInsight } from '@/lib/services/insights';
 
+type TInsightsView = 'default' | 'favorites' | 'archived';
+
 type TInsightsProps = {
   insights: TProductInsight[];
   asin?: string;
   productLine?: string;
   variant?: string;
+  view?: TInsightsView;
 };
 
-const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
+const Insights = ({ insights, asin, productLine, variant, view = 'default' }: TInsightsProps) => {
   const groupedByDimension = useMemo(() => {
     const groups = new Map<string, TProductInsight[]>();
     for (const i of insights) {
@@ -30,15 +33,47 @@ const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
   return (
     <div className="px-6 py-8 animate-fade-in-up">
       <div className="mb-6 flex items-center justify-between">
-        <h2 className="font-display text-2xl font-bold text-foreground">
-          {productLine && variant ? (
-            <>
-              <span className="text-chart-4">Insights</span> for {productLine} — {variant}
-            </>
-          ) : (
-            <span className="text-chart-4">Insights</span>
+        <div>
+          <h2 className="font-display text-2xl font-bold text-foreground">
+            {productLine && variant ? (
+              <>
+                <span className="text-chart-4">
+                  {view === 'favorites' ? 'Favorited Insights' : view === 'archived' ? 'Archived Insights' : 'Insights'}
+                </span>{' '}
+                for {productLine} — {variant}
+              </>
+            ) : (
+              <span className="text-chart-4">
+                {view === 'favorites' ? 'Favorited Insights' : view === 'archived' ? 'Archived Insights' : 'Insights'}
+              </span>
+            )}
+          </h2>
+          {asin && (
+            <nav className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              {view !== 'default' && (
+                <Link href={`/insights?ASIN=${asin}`} className="hover:text-foreground transition-colors">
+                  Insights
+                </Link>
+              )}
+              {(view === 'favorites' || view === 'archived') && <span>·</span>}
+              {view !== 'favorites' && (
+                <Link
+                  href={`/insights/favorites?ASIN=${asin}`}
+                  className="hover:text-foreground transition-colors">
+                  Favorites
+                </Link>
+              )}
+              {view === 'default' && <span>·</span>}
+              {view !== 'archived' && (
+                <Link
+                  href={`/insights/archived?ASIN=${asin}`}
+                  className="hover:text-foreground transition-colors">
+                  Archived
+                </Link>
+              )}
+            </nav>
           )}
-        </h2>
+        </div>
         {asin && (
           <div className="flex items-center gap-2">
             <Link
@@ -63,19 +98,41 @@ const Insights = ({ insights, asin, productLine, variant }: TInsightsProps) => {
       <div className="flex flex-col gap-8">
         {insights.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No insights yet for this product. Generate from the{' '}
-            <Link
-              href={asin ? `/trends?ASIN=${asin}` : '/trends'}
-              className="underline text-chart-2 hover:text-chart-2/80">
-              trends
-            </Link>{' '}
-            tab.
+            {view === 'favorites' && (
+              <>
+                No favorite insights yet. Favorite insights from the{' '}
+                <Link href={asin ? `/insights?ASIN=${asin}` : '/insights'} className="underline text-chart-4 hover:text-chart-4/80">
+                  main insights
+                </Link>{' '}
+                view.
+              </>
+            )}
+            {view === 'archived' && (
+              <>
+                No archived insights. Archive insights from the{' '}
+                <Link href={asin ? `/insights?ASIN=${asin}` : '/insights'} className="underline text-chart-4 hover:text-chart-4/80">
+                  main insights
+                </Link>{' '}
+                or favorites view.
+              </>
+            )}
+            {view === 'default' && (
+              <>
+                No insights yet for this product. Generate from the{' '}
+                <Link
+                  href={asin ? `/trends?ASIN=${asin}` : '/trends'}
+                  className="underline text-chart-2 hover:text-chart-2/80">
+                  trends
+                </Link>{' '}
+                tab.
+              </>
+            )}
           </p>
         ) : (
           groupedByDimension.map(({ dimension, insights: dimensionInsights }) => (
             <div key={dimension}>
               <h3 className="font-display text-lg font-semibold text-chart-4 mb-3">{dimension}</h3>
-              <InsightsTable data={dimensionInsights} />
+              <InsightsTable data={dimensionInsights} view={view} />
             </div>
           ))
         )}
