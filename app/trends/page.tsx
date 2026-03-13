@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 
 import { ProductSelector } from '@/components/product-selector';
 import { Trends } from '@/components/trends/trends';
+import { getCampaignDimensionCooldowns } from '@/lib/services/campaigns';
 import { getDimensionCooldowns } from '@/lib/services/insights';
 import { checkProductExistsInDb } from '@/lib/services/reviews';
 import {
@@ -38,9 +39,10 @@ const Page = async ({ searchParams }: TPageProps) => {
     return notFound();
   }
 
-  const [reviewAnalysisRows, dimensionCooldowns] = await Promise.all([
+  const [reviewAnalysisRows, dimensionCooldowns, campaignCooldowns] = await Promise.all([
     getReviewAnalysisFromDb(asin),
-    getDimensionCooldowns(asin)
+    getDimensionCooldowns(asin),
+    getCampaignDimensionCooldowns(asin)
   ]);
   const chartData = getChartDataFromReviewAnalysis(reviewAnalysisRows);
 
@@ -48,6 +50,7 @@ const Page = async ({ searchParams }: TPageProps) => {
     <Trends
       reviewAnalysisData={chartData}
       dimensionCooldowns={dimensionCooldowns}
+      campaignCooldowns={campaignCooldowns}
       asin={asin}
       productLine={product.product_line}
       variant={product.variant}

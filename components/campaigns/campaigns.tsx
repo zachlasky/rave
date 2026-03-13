@@ -1,35 +1,95 @@
 'use client';
 
 import Link from 'next/link';
+import { useMemo } from 'react';
 
-import type { TProductCampaign } from '@/lib/services/insights';
+import { CampaignsTable } from './components/campaigns-table';
+import type { TProductCampaign } from '@/lib/services/campaigns';
+
+type TCampaignsView = 'default' | 'favorites' | 'archived';
 
 type TCampaignsProps = {
   campaigns: TProductCampaign[];
   asin?: string;
   productLine?: string;
   variant?: string;
+  view?: TCampaignsView;
 };
 
 const Campaigns = ({
   campaigns,
   asin,
   productLine,
-  variant
+  variant,
+  view = 'default'
 }: TCampaignsProps) => {
+  const groupedByDimension = useMemo(() => {
+    const groups = new Map<string, TProductCampaign[]>();
+    for (const c of campaigns) {
+      const dim = c.dimension_name || 'Unknown';
+      if (!groups.has(dim)) groups.set(dim, []);
+      groups.get(dim)!.push(c);
+    }
+    return Array.from(groups.entries()).map(([dimension, items]) => ({
+      dimension,
+      campaigns: items
+    }));
+  }, [campaigns]);
+
   return (
-    <div className="flex flex-col gap-12 w-full pt-8 px-6 animate-fade-in-up">
-      <div className="flex items-center justify-between">
-        <h2 className="font-display text-2xl font-bold text-foreground">
-          {productLine && variant ? (
-            <>
-              <span className="text-chart-3">Campaigns</span> for {productLine} —{' '}
-              {variant}
-            </>
-          ) : (
-            <span className="text-chart-3">Campaigns</span>
+    <div className="px-6 py-8 animate-fade-in-up">
+      <div className="mb-6 flex items-center justify-between">
+        <div>
+          <h2 className="font-display text-2xl font-bold text-foreground">
+            {productLine && variant ? (
+              <>
+                <span className="text-chart-3">
+                  {view === 'favorites'
+                    ? 'Favorited Campaigns'
+                    : view === 'archived'
+                      ? 'Archived Campaigns'
+                      : 'Campaigns'}
+                </span>{' '}
+                for {productLine} — {variant}
+              </>
+            ) : (
+              <span className="text-chart-3">
+                {view === 'favorites'
+                  ? 'Favorited Campaigns'
+                  : view === 'archived'
+                    ? 'Archived Campaigns'
+                    : 'Campaigns'}
+              </span>
+            )}
+          </h2>
+          {asin && (
+            <nav className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">
+              {view !== 'default' && (
+                <Link
+                  href={`/campaigns?ASIN=${asin}`}
+                  className="hover:text-foreground transition-colors">
+                  Campaigns
+                </Link>
+              )}
+              {(view === 'favorites' || view === 'archived') && <span>·</span>}
+              {view !== 'favorites' && (
+                <Link
+                  href={`/campaigns/favorites?ASIN=${asin}`}
+                  className="hover:text-foreground transition-colors">
+                  Favorites
+                </Link>
+              )}
+              {view === 'default' && <span>·</span>}
+              {view !== 'archived' && (
+                <Link
+                  href={`/campaigns/archived?ASIN=${asin}`}
+                  className="hover:text-foreground transition-colors">
+                  Archived
+                </Link>
+              )}
+            </nav>
           )}
-        </h2>
+        </div>
         {asin && (
           <div className="flex items-center gap-2">
             <Link
@@ -51,39 +111,52 @@ const Campaigns = ({
         )}
       </div>
 
-      <section>
+      <div className="flex flex-col gap-8">
         {campaigns.length === 0 ? (
           <p className="text-muted-foreground text-sm">
-            No campaigns yet for this product. Generate from the{' '}
-            <Link
-              href={asin ? `/trends?ASIN=${asin}` : '/trends'}
-              className="underline text-chart-2 hover:text-chart-2/80">
-              trends
-            </Link>{' '}
-            tab.
+            {view === 'favorites' && (
+              <>
+                No favorited campaigns yet. Favorite campaigns from the{' '}
+                <Link
+                  href={asin ? `/campaigns?ASIN=${asin}` : '/campaigns'}
+                  className="underline text-chart-3 hover:text-chart-3/80">
+                  main campaigns
+                </Link>{' '}
+                view.
+              </>
+            )}
+            {view === 'archived' && (
+              <>
+                No archived campaigns. Archive campaigns from the{' '}
+                <Link
+                  href={asin ? `/campaigns?ASIN=${asin}` : '/campaigns'}
+                  className="underline text-chart-3 hover:text-chart-3/80">
+                  main campaigns
+                </Link>{' '}
+                or favorites view.
+              </>
+            )}
+            {view === 'default' && (
+              <>
+                No campaigns yet for this product. Generate from the{' '}
+                <Link
+                  href={asin ? `/trends?ASIN=${asin}` : '/trends'}
+                  className="underline text-chart-2 hover:text-chart-2/80">
+                  trends
+                </Link>{' '}
+                tab.
+              </>
+            )}
           </p>
         ) : (
-          <div className="flex flex-col gap-4">
-            {campaigns.map((campaign, index) => (
-              <div
-                key={`${campaign.dimension_id}-${index}`}
-                className="rounded-lg border border-border bg-card p-4 glow-green">
-                <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
-                  {campaign.dimension_name}
-                </span>
-                <p className="mt-2 text-sm font-medium text-foreground">
-                  {campaign.generated_ad}
-                </p>
-                {campaign.evidence?.length > 0 && (
-                  <p className="mt-2 text-xs text-muted-foreground">
-                    Evidence: {campaign.evidence.join('; ')}
-                  </p>
-                )}
-              </div>
-            ))}
-          </div>
+          groupedByDimension.map(({ dimension, campaigns: dimensionCampaigns }) => (
+            <div key={dimension}>
+              <h3 className="font-display text-lg font-semibold text-chart-3 mb-3">{dimension}</h3>
+              <CampaignsTable data={dimensionCampaigns} view={view} />
+            </div>
+          ))
         )}
-      </section>
+      </div>
     </div>
   );
 };

@@ -23,6 +23,7 @@ type TDimensionCooldown = {
 type TTrendsProps = {
   reviewAnalysisData: TChartData;
   dimensionCooldowns?: Record<string, TDimensionCooldown>;
+  campaignCooldowns?: Record<string, TDimensionCooldown>;
   asin?: string;
   productLine?: string;
   variant?: string;
@@ -71,16 +72,40 @@ const formatCooldownMessage = (lastCreatedAt: string) => {
 const Trends = ({
   reviewAnalysisData,
   dimensionCooldowns = {},
+  campaignCooldowns = {},
   asin,
   productLine,
   variant
 }: TTrendsProps) => {
   const [generating, setGenerating] = useState<string | null>(null);
+  const [generatingCampaign, setGeneratingCampaign] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
 
   const dimensions = Object.entries(reviewAnalysisData).filter(([, { data }]) =>
     data.some((d) => d.score != null)
   );
+
+  const handleGenerateCampaign = async (dimensionId: string) => {
+    if (!asin) return;
+    setGeneratingCampaign(dimensionId);
+    setError(null);
+    try {
+      const res = await fetch('/api/campaigns/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ asin, dimensionId })
+      });
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error ?? 'Failed to generate campaign');
+      }
+      window.location.href = `/campaigns?ASIN=${asin}`;
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to generate campaign');
+    } finally {
+      setGeneratingCampaign(null);
+    }
+  };
 
   const handleGenerateInsight = async (dimensionId: string) => {
     if (!asin) return;
@@ -199,13 +224,24 @@ const Trends = ({
                   </p>
                 )}
               </div>
-              {showCampaign ? (
-                <Link
-                  href={`/campaigns?ASIN=${asin}`}
-                  className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors">
-                  Generate Campaign
-                </Link>
-              ) : (() => {
+              {showCampaign ? (() => {
+                const cooldown = campaignCooldowns[dimensionName];
+                const onCooldown = cooldown && !cooldown.canGenerate;
+                return (
+                  <button
+                    type="button"
+                    disabled={!!generatingCampaign || !dimensionId || onCooldown}
+                    onClick={() => handleGenerateCampaign(dimensionId)}
+                    title={onCooldown && cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : undefined}
+                    className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                    {generatingCampaign === dimensionId
+                      ? 'Generating…'
+                      : onCooldown
+                        ? `Generate Campaign (${cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : '7d cooldown'})`
+                        : 'Generate Campaign'}
+                  </button>
+                );
+              })() : (() => {
                 const cooldown = dimensionCooldowns[dimensionName];
                 const onCooldown = cooldown && !cooldown.canGenerate;
                 return (

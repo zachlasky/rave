@@ -1,7 +1,7 @@
 import { Campaigns } from '@/components/campaigns/campaigns';
 import { ProductSelector } from '@/components/product-selector';
 import { checkProductExistsInDb } from '@/lib/services/reviews';
-import { getInsightsFromDb } from '@/lib/services/insights';
+import { getCampaignsFromDb } from '@/lib/services/campaigns';
 
 type TPageProps = {
   searchParams: Promise<{ ASIN?: string }>;
@@ -22,14 +22,14 @@ const Page = async ({ searchParams }: TPageProps) => {
   }
 
   const asin = params.ASIN.trim().toUpperCase();
-  const [product, insightsData] = await Promise.all([
+  const [product, campaignsData] = await Promise.all([
     checkProductExistsInDb(asin),
-    getInsightsFromDb(asin)
+    getCampaignsFromDb(asin)
   ]);
 
   return (
     <Campaigns
-      campaigns={insightsData?.campaigns ?? []}
+      campaigns={campaignsData?.campaigns ?? []}
       asin={asin}
       productLine={product?.product_line}
       variant={product?.variant}
