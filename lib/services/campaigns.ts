@@ -194,7 +194,8 @@ export async function generateCampaign(
       ${input}
 
       TASK
-      Generate ONE UGC-style campaign. The output should include:
+      Generate ONE UGC-style campaign. Use ONLY evidence that is positive (praise)—ignore negative evidence entirely. Do not invert complaints into praise, add attributes not stated in positive evidence, or contradict any quote.
+      The output should include:
       - A catchy title (can use emoji)
       - Hook: A POV or attention-grabbing opening line in quotes
       - Script: 4-6 scenes with timing, e.g. "Scene 1 (3s): Description"
