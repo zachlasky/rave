@@ -8,6 +8,7 @@ export type TProductInsight = {
   dimension_id: string;
   dimension_name: string;
   generated_insight: string;
+  generated_action?: string;
   saved_by: string | null;
   archived_by: string | null;
   created_at: string | null;
@@ -17,7 +18,7 @@ export type TProductInsight = {
 export type TGeneratedInsight = {
   evidence: string[];
   dimension_id: string;
-  insight: { text: string; dimension_name?: string };
+  insight: { text: string; dimension_name?: string; action: string };
 };
 
 /** DB row shape: evidence (jsonb), dimension_id (uuid), insight (jsonb), created_by (uuid) */
@@ -47,6 +48,7 @@ const parseJsonArray = <T>(value: unknown): T[] => {
 
 type TInsightDbRow = TInsightRow & {
   id?: string;
+  action?: string | null;
   saved_by?: string | null;
   archived_by?: string | null;
   created_at?: string | null;
@@ -57,6 +59,7 @@ const mapInsightRowToProductInsight = (row: TInsightDbRow): TProductInsight => (
   dimension_id: row.dimension_id,
   dimension_name: row.insight?.dimension_name ?? '',
   generated_insight: row.insight?.text ?? '',
+  generated_action: row.action ?? row.insight?.action,
   evidence: Array.isArray(row.evidence) ? row.evidence : [],
   saved_by: row.saved_by ?? null,
   archived_by: row.archived_by ?? null,
@@ -85,7 +88,7 @@ const fetchInsightsWithFilter = async (
   let query = supabase
     .from('product_insights')
     .select(
-      'id, amazon_product_id, evidence, dimension_id, insight, created_by, saved_by, archived_by, created_at'
+      'id, amazon_product_id, evidence, dimension_id, insight, action, created_by, saved_by, archived_by, created_at'
     )
     .eq('amazon_product_id', product.id);
 
@@ -116,6 +119,7 @@ const fetchInsightsWithFilter = async (
           dimension_id: row.dimension_id,
           insight:
             typeof row.insight === 'object' ? row.insight : { text: String(row.insight ?? '') },
+          action: row.action ?? null,
           created_by: row.created_by,
           saved_by: row.saved_by ?? null,
           archived_by: row.archived_by ?? null,
@@ -274,6 +278,7 @@ type TProductInsightRaw = {
   dimension_name: string;
   evidence: string[];
   generated_insight: string;
+  generated_action?: string;
 };
 
 function parseJsonFromResponse<T>(outputText: string): T {
@@ -306,15 +311,13 @@ export async function generateInsights(
       ${input}
 
       TASK
-      Generate ONE actionable product insight.
-      The insight should:
-      - Be 1-2 sentences
-      - Reference the customer evidence
-      - Suggest a concrete improvement or area to investigate
+      Generate ONE actionable product insight with two separate parts:
+      1. generated_insight: 1-2 sentences describing the problem (what customers are dissatisfied with, referencing evidence).
+      2. generated_action: 1-2 sentences with concrete recommendations to address it (e.g., messaging changes, packaging updates, A/B tests).
 
       OUTPUT FORMAT (STRICT)
       Return ONLY valid JSON array with exactly 1 object:
-      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "Actionable insight text." }]
+      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "Problem description.", "generated_action": "To address, do X and Y; consider Z." }]
       Use the exact dimension_id and dimension_name from the input. Include 1-3 evidence quotes.
     `
   });
@@ -329,7 +332,8 @@ export async function generateInsights(
       dimension_id: dimension.id ?? p.dimension_id,
       insight: {
         text: p.generated_insight ?? '',
-        dimension_name: dimension.name ?? p.dimension_name
+        dimension_name: dimension.name ?? p.dimension_name,
+        action: p.generated_action ?? ''
       }
     }
   ];
@@ -343,8 +347,11 @@ export async function insertInsightToDb(
 ): Promise<void> {
   const supabase = await createClient();
 
+  const { action, ...insightWithoutAction } = insight.insight ?? {};
   const row = {
     ...insight,
+    insight: { ...insightWithoutAction },
+    action: action ?? null,
     amazon_product_id: amazonProductId,
     created_by: createdBy
   };

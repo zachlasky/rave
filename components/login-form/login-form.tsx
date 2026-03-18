@@ -20,9 +20,7 @@ const LoginForm = () => {
   return (
     <div className="flex flex-col items-center justify-center min-h-[50vh] p-4 bg-radial-fade">
       <div className="max-w-2xl mx-auto text-center space-y-6 mb-8">
-        <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">
-          RAVE CI
-        </h1>
+        <h1 className="font-display text-4xl font-bold text-foreground tracking-tight">RAVE CI</h1>
         <p className="text-lg text-muted-foreground">
           AI-powered customer intelligence for products.
         </p>

@@ -81,6 +81,11 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
               <th
                 scope="col"
                 className="px-6 py-3 text-left text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
+                Action
+              </th>
+              <th
+                scope="col"
+                className="px-6 py-3 text-left text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
                 Evidence
               </th>
               <th
@@ -101,6 +106,9 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
                 key={`${insight.dimension_id}-${index}`}
                 className="hover:bg-accent/50 transition-colors">
                 <td className="px-6 py-4 text-sm text-foreground">{insight.generated_insight}</td>
+                <td className="px-6 py-4 text-sm text-muted-foreground">
+                  {insight.generated_action ?? '—'}
+                </td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">
                   {insight.evidence?.length ? insight.evidence.join('; ') : '—'}
                 </td>

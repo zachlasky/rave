@@ -130,11 +130,7 @@ export async function getCampaignDimensionCooldowns(
   asin: string
 ): Promise<Record<string, { canGenerate: boolean; lastCreatedAt: string | null }>> {
   const supabase = await createClient();
-  const product = await supabase
-    .from('amazon_products')
-    .select('id')
-    .eq('asin', asin)
-    .single();
+  const product = await supabase.from('amazon_products').select('id').eq('asin', asin).single();
 
   if (!product.data?.id) return {};
 
