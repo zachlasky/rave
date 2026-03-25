@@ -31,14 +31,14 @@ type TTrendsProps = {
 
 /* Theme chart colors — gold, blue, mint, amber, purple */
 const CHART_COLORS = [
-  'oklch(0.78 0.16 75)', /* gold */
-  'oklch(0.60 0.14 255)', /* blue */
-  'oklch(0.75 0.18 155)', /* mint */
-  'oklch(0.82 0.14 80)', /* amber */
-  'oklch(0.55 0.12 290)', /* purple */
-  'oklch(0.65 0.24 18)', /* red */
-  'oklch(0.72 0.19 155)', /* green */
-  'oklch(0.60 0.14 255)', /* blue alt */
+  'oklch(0.78 0.16 75)' /* gold */,
+  'oklch(0.60 0.14 255)' /* blue */,
+  'oklch(0.75 0.18 155)' /* mint */,
+  'oklch(0.82 0.14 80)' /* amber */,
+  'oklch(0.55 0.12 290)' /* purple */,
+  'oklch(0.65 0.24 18)' /* red */,
+  'oklch(0.72 0.19 155)' /* green */,
+  'oklch(0.60 0.14 255)' /* blue alt */,
   'oklch(0.78 0.16 75)' /* gold alt */
 ];
 
@@ -66,7 +66,9 @@ const formatCooldownMessage = (lastCreatedAt: string) => {
   const nextAvailable = new Date(date);
   nextAvailable.setDate(nextAvailable.getDate() + 7);
   const daysLeft = Math.ceil((nextAvailable.getTime() - Date.now()) / (24 * 60 * 60 * 1000));
-  return daysLeft > 0 ? `Available in ${daysLeft} day${daysLeft === 1 ? '' : 's'}` : 'Available now';
+  return daysLeft > 0
+    ? `Available in ${daysLeft} day${daysLeft === 1 ? '' : 's'}`
+    : 'Available now';
 };
 
 const Trends = ({
@@ -138,8 +140,7 @@ const Trends = ({
   return (
     <div className="flex flex-col gap-10 w-full pt-8 px-6 animate-fade-in-up">
       {error && (
-        <div
-          className="rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-3 text-sm text-chart-4 flex items-center justify-between">
+        <div className="rounded-lg border border-chart-4/50 bg-chart-4/10 px-4 py-3 text-sm text-chart-4 flex items-center justify-between">
           <span>{error}</span>
           <button
             type="button"
@@ -187,13 +188,16 @@ const Trends = ({
         const gradientId = `trend-gradient-${index}`;
         const lastMonthScore = data.at(-1)?.score ?? null;
         const prevMonthScore = data.at(-2)?.score ?? null;
-        const showCampaign = lastMonthScore != null && lastMonthScore >= 7;
         const mom =
-          lastMonthScore != null &&
-          prevMonthScore != null &&
-          prevMonthScore !== 0
+          lastMonthScore != null && prevMonthScore != null && prevMonthScore !== 0
             ? ((lastMonthScore - prevMonthScore) / prevMonthScore) * 100
             : null;
+        // Campaign CTA: score >= 8 for the newest month in the 12-month series. If the prior month has no reviews
+        // (null score), that is ok; otherwise require an uptrend or equal trend vs that month (last point >= previous point).
+        const showCampaign =
+          lastMonthScore != null &&
+          lastMonthScore >= 8 &&
+          (prevMonthScore == null || lastMonthScore >= prevMonthScore);
         const ChartCard = (
           <div
             key={dimensionName}
@@ -213,52 +217,65 @@ const Trends = ({
                 {mom != null && (
                   <p
                     className={`mt-1 text-xs font-medium ${
-                      mom > 0
-                        ? 'text-chart-3'
-                        : mom < 0
-                          ? 'text-chart-4'
-                          : 'text-muted-foreground'
+                      mom > 0 ? 'text-chart-3' : mom < 0 ? 'text-chart-4' : 'text-muted-foreground'
                     }`}>
-                    {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'}{' '}
-                    {Math.abs(mom).toFixed(1)}% MoM
+                    {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'} {Math.abs(mom).toFixed(1)}% MoM
                   </p>
                 )}
               </div>
-              {showCampaign ? (() => {
-                const cooldown = campaignCooldowns[dimensionName];
-                const onCooldown = cooldown && !cooldown.canGenerate;
-                return (
-                  <button
-                    type="button"
-                    disabled={!!generatingCampaign || !dimensionId || onCooldown}
-                    onClick={() => handleGenerateCampaign(dimensionId)}
-                    title={onCooldown && cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : undefined}
-                    className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    {generatingCampaign === dimensionId
-                      ? 'Generating…'
-                      : onCooldown
-                        ? `Generate Campaign (${cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : '7d cooldown'})`
-                        : 'Generate Campaign'}
-                  </button>
-                );
-              })() : (() => {
-                const cooldown = dimensionCooldowns[dimensionName];
-                const onCooldown = cooldown && !cooldown.canGenerate;
-                return (
-                  <button
-                    type="button"
-                    disabled={!!generating || !dimensionId || onCooldown}
-                    onClick={() => handleGenerateInsight(dimensionId)}
-                    title={onCooldown && cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : undefined}
-                    className="shrink-0 rounded-lg border border-chart-4/50 bg-chart-4/10 px-3 py-1.5 text-xs font-medium text-chart-4 hover:bg-chart-4/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
-                    {generating === dimensionId
-                      ? 'Generating…'
-                      : onCooldown
-                        ? `Generate Insight (${cooldown?.lastCreatedAt ? formatCooldownMessage(cooldown.lastCreatedAt) : '7d cooldown'})`
-                        : 'Generate Insight'}
-                  </button>
-                );
-              })()}
+              {showCampaign
+                ? (() => {
+                    const cooldown = campaignCooldowns[dimensionName];
+                    const onCooldown = cooldown && !cooldown.canGenerate;
+                    return (
+                      <button
+                        type="button"
+                        disabled={!!generatingCampaign || !dimensionId || onCooldown}
+                        onClick={() => handleGenerateCampaign(dimensionId)}
+                        title={
+                          onCooldown && cooldown?.lastCreatedAt
+                            ? formatCooldownMessage(cooldown.lastCreatedAt)
+                            : undefined
+                        }
+                        className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        {generatingCampaign === dimensionId
+                          ? 'Generating…'
+                          : onCooldown
+                          ? `Generate Campaign (${
+                              cooldown?.lastCreatedAt
+                                ? formatCooldownMessage(cooldown.lastCreatedAt)
+                                : '7d cooldown'
+                            })`
+                          : 'Generate Campaign'}
+                      </button>
+                    );
+                  })()
+                : (() => {
+                    const cooldown = dimensionCooldowns[dimensionName];
+                    const onCooldown = cooldown && !cooldown.canGenerate;
+                    return (
+                      <button
+                        type="button"
+                        disabled={!!generating || !dimensionId || onCooldown}
+                        onClick={() => handleGenerateInsight(dimensionId)}
+                        title={
+                          onCooldown && cooldown?.lastCreatedAt
+                            ? formatCooldownMessage(cooldown.lastCreatedAt)
+                            : undefined
+                        }
+                        className="shrink-0 rounded-lg border border-chart-4/50 bg-chart-4/10 px-3 py-1.5 text-xs font-medium text-chart-4 hover:bg-chart-4/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
+                        {generating === dimensionId
+                          ? 'Generating…'
+                          : onCooldown
+                          ? `Generate Insight (${
+                              cooldown?.lastCreatedAt
+                                ? formatCooldownMessage(cooldown.lastCreatedAt)
+                                : '7d cooldown'
+                            })`
+                          : 'Generate Insight'}
+                      </button>
+                    );
+                  })()}
             </div>
             <div className="relative h-[280px] w-full">
               <ResponsiveContainer width="100%" height="100%">
