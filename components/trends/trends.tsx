@@ -1,7 +1,7 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { Info } from 'lucide-react';
+import { AlertTriangle, Info } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -189,9 +189,9 @@ const Trends = ({
       <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground max-w-3xl">
         <span>
           <span className="font-medium text-foreground">Campaign vs Insight:</span> we suggest{' '}
-          <span className="text-chart-3">Generate Campaign</span> when your latest month is strong (8+)
-          and flat or improving vs the prior month when that month has data; otherwise we suggest{' '}
-          <span className="text-chart-4">Generate Insight</span>.
+          <span className="text-chart-3">Generate Campaign</span> when your latest month is strong
+          (8+) and flat or improving vs the prior month when that month has data; otherwise we
+          suggest <span className="text-chart-4">Generate Insight</span>.
         </span>
         <Popover.Root>
           <Popover.Trigger asChild>
@@ -212,19 +212,21 @@ const Trends = ({
               align="start">
               <p className="font-medium text-foreground">When each button appears</p>
               <p className="mt-2 text-muted-foreground">
-                Each chart uses your last 12 months. The <strong className="text-foreground font-medium">latest</strong>{' '}
-                month is the rightmost point; the <strong className="text-foreground font-medium">prior</strong> month is
-                the one just before it.
+                Each chart uses your last 12 months. The{' '}
+                <strong className="text-foreground font-medium">latest</strong> month is the
+                rightmost point; the <strong className="text-foreground font-medium">prior</strong>{' '}
+                month is the one just before it.
               </p>
               <ul className="mt-3 list-disc space-y-2 pl-4 text-muted-foreground">
                 <li>
-                  <span className="text-chart-3 font-medium">Generate Campaign</span> when the latest month is at least{' '}
-                  8/10, and either the prior month has no score (no reviews that month), or your latest score is the same
-                  or higher than the prior month.
+                  <span className="text-chart-3 font-medium">Generate Campaign</span> when the
+                  latest month is at least 8/10, and either the prior month has no score (no reviews
+                  that month), or your latest score is the same or higher than the prior month.
                 </li>
                 <li>
-                  <span className="text-chart-4 font-medium">Generate Insight</span> in other cases—for example a lower
-                  latest score, or a dip vs the prior month when that month has data.
+                  <span className="text-chart-4 font-medium">Generate Insight</span> in other
+                  cases—for example a lower latest score, or a dip vs the prior month when that
+                  month has data.
                 </li>
               </ul>
               <p className="mt-3 text-xs text-muted-foreground">
@@ -266,12 +268,20 @@ const Trends = ({
                 <h3 className="text-sm font-mono font-medium text-muted-foreground uppercase tracking-wider">
                   {dimensionName}
                 </h3>
-                {mom != null && (
+                {mom != null ? (
                   <p
                     className={`mt-1 text-xs font-medium ${
                       mom > 0 ? 'text-chart-3' : mom < 0 ? 'text-chart-4' : 'text-muted-foreground'
                     }`}>
                     {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'} {Math.abs(mom).toFixed(1)}% MoM
+                  </p>
+                ) : (
+                  <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
+                    <AlertTriangle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-chart-4"
+                      aria-hidden
+                    />
+                    <span>Not enough data to show month-over-month change.</span>
                   </p>
                 )}
               </div>
