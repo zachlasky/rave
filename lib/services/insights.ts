@@ -311,13 +311,14 @@ export async function generateInsights(
       ${input}
 
       TASK
-      Generate ONE actionable product insight with two separate parts:
-      1. generated_insight: 1-2 sentences describing the problem (what customers are dissatisfied with, referencing evidence).
-      2. generated_action: 1-2 sentences with concrete recommendations to address it (e.g., messaging changes, packaging updates, A/B tests).
+      Generate ONE actionable product insight with two separate parts. Use Markdown in both strings (no HTML tags):
+      1. generated_insight: 1-2 bullets describing the problem (what customers dislike; reference evidence). Start each line with "- ". Put a blank line between bullets for spacing. Wrap short, vivid **customer** phrases—e.g. **oily feel**, **sticky residue**—in **double asterisks** so they stand out when skimming.
+      2. generated_action: 1-2 bullets with concrete **seller** recommendations (where to change something, what to test). Same list formatting: "- " bullets and blank lines between bullets. Use **bold** only for **actions and levers**—channels (e.g. **PDP**, **packaging**), test types (**A/B test**, **pilot**), assets (**hero image**, **email flow**). Do **not** repeat bold on the same problem wording already emphasized in generated_insight (avoid echoing customer complaint phrases like **oily** or **scent** in the action column).
 
       OUTPUT FORMAT (STRICT)
-      Return ONLY valid JSON array with exactly 1 object:
-      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "Problem description.", "generated_action": "To address, do X and Y; consider Z." }]
+      Return ONLY valid JSON array with exactly 1 object. Escape newlines in JSON strings as \\n between bullets.
+      Example shape:
+      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "- Reviews cite an **oily feel** after dry-down.\\n\\n- **Scent** is called out as overwhelming.", "generated_action": "- Run an **A/B test** on **PDP** hero and **above-the-fold** claims.\\n\\n- Add **sample sachets** to subscription; track **repeat purchase** at 30 days." }]
       Use the exact dimension_id and dimension_name from the input. Include 1-3 evidence quotes.
     `
   });

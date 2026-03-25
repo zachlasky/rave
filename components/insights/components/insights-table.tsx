@@ -5,6 +5,8 @@ import { useRouter } from 'next/navigation';
 
 import type { TProductInsight } from '@/lib/services/insights';
 
+import { InsightRichText } from './insight-rich-text';
+
 type TInsightsView = 'default' | 'favorites' | 'archived';
 
 type TInsightsTableProps = {
@@ -105,9 +107,11 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
               <tr
                 key={`${insight.dimension_id}-${index}`}
                 className="hover:bg-accent/50 transition-colors">
-                <td className="px-6 py-4 text-sm text-foreground">{insight.generated_insight}</td>
-                <td className="px-6 py-4 text-sm text-muted-foreground">
-                  {insight.generated_action ?? '—'}
+                <td className="px-6 py-4 align-top text-sm text-foreground">
+                  <InsightRichText content={insight.generated_insight} />
+                </td>
+                <td className="px-6 py-4 align-top text-sm text-muted-foreground">
+                  <InsightRichText content={insight.generated_action ?? ''} />
                 </td>
                 <td className="px-6 py-4 text-sm text-muted-foreground">
                   {insight.evidence?.length ? insight.evidence.join('; ') : '—'}
