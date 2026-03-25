@@ -1,5 +1,7 @@
 'use client';
 
+import * as Popover from '@radix-ui/react-popover';
+import { Info } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -14,6 +16,7 @@ import {
 } from 'recharts';
 
 import type { TChartData } from '@/lib/services/trends';
+import { cn } from '@/lib/utils';
 
 type TDimensionCooldown = {
   canGenerate: boolean;
@@ -181,6 +184,55 @@ const Trends = ({
             </Link>
           </div>
         )}
+      </div>
+
+      <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1 text-sm text-muted-foreground max-w-3xl">
+        <span>
+          <span className="font-medium text-foreground">Campaign vs Insight:</span> we suggest{' '}
+          <span className="text-chart-3">Generate Campaign</span> when your latest month is strong (8+)
+          and flat or improving vs the prior month when that month has data; otherwise we suggest{' '}
+          <span className="text-chart-4">Generate Insight</span>.
+        </span>
+        <Popover.Root>
+          <Popover.Trigger asChild>
+            <button
+              type="button"
+              className={cn(
+                'inline-flex shrink-0 items-center justify-center rounded-md border border-border bg-card p-1.5 text-muted-foreground hover:bg-muted hover:text-foreground transition-colors align-middle',
+                'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background'
+              )}
+              aria-label="More detail: when we show Campaign vs Insight">
+              <Info className="h-4 w-4" aria-hidden />
+            </button>
+          </Popover.Trigger>
+          <Popover.Portal>
+            <Popover.Content
+              className="z-50 w-[min(calc(100vw-2rem),20rem)] rounded-lg border border-border bg-card p-4 text-sm text-foreground shadow-xl focus:outline-none"
+              sideOffset={8}
+              align="start">
+              <p className="font-medium text-foreground">When each button appears</p>
+              <p className="mt-2 text-muted-foreground">
+                Each chart uses your last 12 months. The <strong className="text-foreground font-medium">latest</strong>{' '}
+                month is the rightmost point; the <strong className="text-foreground font-medium">prior</strong> month is
+                the one just before it.
+              </p>
+              <ul className="mt-3 list-disc space-y-2 pl-4 text-muted-foreground">
+                <li>
+                  <span className="text-chart-3 font-medium">Generate Campaign</span> when the latest month is at least{' '}
+                  8/10, and either the prior month has no score (no reviews that month), or your latest score is the same
+                  or higher than the prior month.
+                </li>
+                <li>
+                  <span className="text-chart-4 font-medium">Generate Insight</span> in other cases—for example a lower
+                  latest score, or a dip vs the prior month when that month has data.
+                </li>
+              </ul>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Generating again for the same dimension may be limited to once every 7 days.
+              </p>
+            </Popover.Content>
+          </Popover.Portal>
+        </Popover.Root>
       </div>
 
       {dimensions.map(([dimensionName, { dimensionId, data }], index) => {
