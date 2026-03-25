@@ -29,7 +29,7 @@ type TTrendsProps = {
   variant?: string;
 };
 
-/* Firth theme chart colors — gold, blue, mint, amber, purple */
+/* Theme chart colors — gold, blue, mint, amber, purple */
 const CHART_COLORS = [
   'oklch(0.78 0.16 75)', /* gold */
   'oklch(0.60 0.14 255)', /* blue */

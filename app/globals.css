@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 /*
- * Firth theme — derived from deep royal blue base, bright gold/amber accents,
+ * Theme — derived from deep royal blue base, bright gold/amber accents,
  * warm sable/brown tones, soft mint green status.
  *
  * All text-on-background combos target WCAG AA (4.5:1+).
@@ -39,7 +39,7 @@
 
   /* Charts — blue-gold spectrum */
   --chart-1: oklch(0.78 0.16 75);
-  --chart-2: oklch(0.60 0.14 255);
+  --chart-2: oklch(0.6 0.14 255);
   --chart-3: oklch(0.75 0.18 155);
   --chart-4: oklch(0.65 0.24 18);
   --chart-5: oklch(0.55 0.12 290);
@@ -59,7 +59,7 @@
   --color-warning: oklch(0.82 0.14 80);
   --color-gold: oklch(0.78 0.16 75);
   --color-amber: oklch(0.82 0.14 80);
-  --color-blue: oklch(0.60 0.14 255);
+  --color-blue: oklch(0.6 0.14 255);
 }
 
 @theme inline {
@@ -118,16 +118,16 @@
 
   /* Pointer cursor on interactive elements */
   button,
-  [role="button"],
+  [role='button'],
   a,
   select,
   summary,
-  [type="checkbox"],
-  [type="radio"],
-  [type="submit"],
-  [type="reset"],
-  [type="button"],
-  [tabindex]:not([tabindex="-1"]),
+  [type='checkbox'],
+  [type='radio'],
+  [type='submit'],
+  [type='reset'],
+  [type='button'],
+  [tabindex]:not([tabindex='-1']),
   label[for] {
     cursor: pointer;
   }
@@ -140,7 +140,9 @@
 
   /* Reduced motion */
   @media (prefers-reduced-motion: reduce) {
-    *, *::before, *::after {
+    *,
+    *::before,
+    *::after {
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
       transition-duration: 0.01ms !important;
@@ -148,11 +150,16 @@
   }
 }
 
-/* ---- Firth theme custom styles ---- */
+/* ---- Theme custom styles ---- */
 
 @keyframes pulse-glow {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 @keyframes fade-in-up {
@@ -174,12 +181,24 @@
   animation: pulse-glow 2s ease-in-out infinite;
 }
 
-.stagger-1 { animation-delay: 0.05s; }
-.stagger-2 { animation-delay: 0.1s; }
-.stagger-3 { animation-delay: 0.15s; }
-.stagger-4 { animation-delay: 0.2s; }
-.stagger-5 { animation-delay: 0.25s; }
-.stagger-6 { animation-delay: 0.3s; }
+.stagger-1 {
+  animation-delay: 0.05s;
+}
+.stagger-2 {
+  animation-delay: 0.1s;
+}
+.stagger-3 {
+  animation-delay: 0.15s;
+}
+.stagger-4 {
+  animation-delay: 0.2s;
+}
+.stagger-5 {
+  animation-delay: 0.25s;
+}
+.stagger-6 {
+  animation-delay: 0.3s;
+}
 
 .glow-gold {
   box-shadow: 0 0 20px oklch(0.78 0.16 75 / 0.18), 0 0 2px oklch(0.78 0.16 75 / 0.35);
@@ -194,7 +213,7 @@
 }
 
 .glow-blue {
-  box-shadow: 0 0 20px oklch(0.60 0.14 255 / 0.2), 0 0 2px oklch(0.60 0.14 255 / 0.35);
+  box-shadow: 0 0 20px oklch(0.6 0.14 255 / 0.2), 0 0 2px oklch(0.6 0.14 255 / 0.35);
 }
 
 .glow-red {
@@ -206,8 +225,7 @@
 }
 
 .bg-grid {
-  background-image:
-    linear-gradient(oklch(0.28 0.03 255 / 0.4) 1px, transparent 1px),
+  background-image: linear-gradient(oklch(0.28 0.03 255 / 0.4) 1px, transparent 1px),
     linear-gradient(90deg, oklch(0.28 0.03 255 / 0.4) 1px, transparent 1px);
   background-size: 60px 60px;
 }
@@ -215,7 +233,7 @@
 .bg-radial-fade {
   background: radial-gradient(
     ellipse at 50% 0%,
-    oklch(0.60 0.14 255 / 0.09) 0%,
+    oklch(0.6 0.14 255 / 0.09) 0%,
     oklch(0.78 0.16 75 / 0.04) 30%,
     transparent 65%
   );
