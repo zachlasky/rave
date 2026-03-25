@@ -14,6 +14,18 @@ type TInsightsTableProps = {
   view?: TInsightsView;
 };
 
+/** Removes one pair of outer straight or curly quotes so UI can render quotes consistently. */
+const stripOuterQuotes = (s: string): string => {
+  let t = s.trim();
+  if (t.length < 2) return t;
+  const first = t[0];
+  const last = t[t.length - 1];
+  const straight = first === '"' && last === '"';
+  const curly = first === '\u201c' && last === '\u201d';
+  if (straight || curly) t = t.slice(1, -1);
+  return t;
+};
+
 const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
   const router = useRouter();
   const [loading, setLoading] = useState<string | null>(null);
@@ -118,7 +130,13 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
                     <ul className="list-disc space-y-1.5 pl-4">
                       {insight.evidence.map((quote, i) => (
                         <li key={i} className="leading-relaxed">
-                          {quote}
+                          <span className="text-muted-foreground" aria-hidden="true">
+                            &ldquo;
+                          </span>
+                          {stripOuterQuotes(quote)}
+                          <span className="text-muted-foreground" aria-hidden="true">
+                            &rdquo;
+                          </span>
                         </li>
                       ))}
                     </ul>
