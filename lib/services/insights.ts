@@ -318,8 +318,8 @@ export async function generateInsights(
       OUTPUT FORMAT (STRICT)
       Return ONLY valid JSON array with exactly 1 object. Escape newlines in JSON strings as \\n between bullets.
       Example shape:
-      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["quote1"], "generated_insight": "- Reviews cite an **oily feel** after dry-down.\\n\\n- **Scent** is called out as overwhelming.", "generated_action": "- Run an **A/B test** on **PDP** hero and **above-the-fold** claims.\\n\\n- Add **sample sachets** to subscription; track **repeat purchase** at 30 days." }]
-      Use the exact dimension_id and dimension_name from the input. Include 1-3 evidence quotes.
+      [{ "dimension_id": "${dimension.id}", "dimension_name": "${dimension.name}", "evidence": ["\\"Too oily after application.\\"", "\\"The scent lingers all day.\\""], "generated_insight": "- Reviews cite an **oily feel** after dry-down.\\n\\n- **Scent** is called out as overwhelming.", "generated_action": "- Run an **A/B test** on **PDP** hero and **above-the-fold** claims.\\n\\n- Add **sample sachets** to subscription; track **repeat purchase** at 30 days." }]
+      Use the exact dimension_id and dimension_name from the input. For evidence: include 1-3 items in the evidence array—one bullet of support per array entry. Each string must be a short customer quote or excerpt wrapped in double quotation marks (the quote characters are part of the string, e.g. "\\"Feels greasy by noon\\"").
     `
   });
 

@@ -113,8 +113,18 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
                 <td className="px-6 py-4 align-top text-sm text-muted-foreground">
                   <InsightRichText content={insight.generated_action ?? ''} />
                 </td>
-                <td className="px-6 py-4 text-sm text-muted-foreground">
-                  {insight.evidence?.length ? insight.evidence.join('; ') : '—'}
+                <td className="px-6 py-4 align-top text-sm text-muted-foreground">
+                  {insight.evidence?.length ? (
+                    <ul className="list-disc space-y-1.5 pl-4">
+                      {insight.evidence.map((quote, i) => (
+                        <li key={i} className="leading-relaxed">
+                          {quote}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    '—'
+                  )}
                 </td>
                 <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
                   {formatCreated(insight.created_at)}
