@@ -144,7 +144,7 @@ async function fetchReviewsFromApify(
       {
         asin: ASIN,
         // TODO: revert to 'com' after Apify fixes bug on their end
-        domainCode: 'co.uk',
+        domainCode: 'com',
         sortBy: 'recent',
         maxPages: MAX_PAGES,
         reviewerType: 'all_reviews',
