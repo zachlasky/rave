@@ -34,7 +34,7 @@ export async function POST(request: Request) {
     const asinUpper = asin.trim().toUpperCase();
     const dimension = await getDimensionById(asinUpper, dimensionId.trim());
     if (!dimension) {
-      return NextResponse.json({ error: 'Dimension not found for this product' }, { status: 404 });
+      return NextResponse.json({ error: 'No reviews found in the last 30 days for this dimension.' }, { status: 404 });
     }
 
     const { data: product } = await supabase

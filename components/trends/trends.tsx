@@ -1,7 +1,7 @@
 'use client';
 
 import * as Popover from '@radix-ui/react-popover';
-import { AlertTriangle, Info } from 'lucide-react';
+import { Info } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import {
@@ -240,18 +240,20 @@ const Trends = ({
       {dimensions.map(([dimensionName, { dimensionId, data }], index) => {
         const color = CHART_COLORS[index % CHART_COLORS.length];
         const gradientId = `trend-gradient-${index}`;
-        const lastMonthScore = data.at(-1)?.score ?? null;
-        const prevMonthScore = data.at(-2)?.score ?? null;
+        const currentMonthInProgress = data.at(-1)?.score == null;
+        const scored = data.filter((d): d is typeof d & { score: number } => d.score != null);
+        const momA = scored.at(-1);
+        const momB = scored.at(-2);
         const mom =
-          lastMonthScore != null && prevMonthScore != null && prevMonthScore !== 0
-            ? ((lastMonthScore - prevMonthScore) / prevMonthScore) * 100
+          momA && momB && momB.score !== 0
+            ? ((momA.score - momB.score) / momB.score) * 100
             : null;
-        // Campaign CTA: score >= 8 for the newest month in the 12-month series. If the prior month has no reviews
-        // (null score), that is ok; otherwise require an uptrend or equal trend vs that month (last point >= previous point).
+        const momLabelA = momA?.name.split(' ')[0] ?? null;
+        const momLabelB = momB?.name.split(' ')[0] ?? null;
         const showCampaign =
-          lastMonthScore != null &&
-          lastMonthScore >= 8 &&
-          (prevMonthScore == null || lastMonthScore >= prevMonthScore);
+          momA != null &&
+          momA.score >= 8 &&
+          (momB == null || momA.score >= momB.score);
         const ChartCard = (
           <div
             key={dimensionName}
@@ -268,20 +270,16 @@ const Trends = ({
                 <h3 className="text-sm font-mono font-medium text-muted-foreground uppercase tracking-wider">
                   {dimensionName}
                 </h3>
-                {mom != null ? (
+                {currentMonthInProgress && (
+                  <p className="mt-1 text-xs text-muted-foreground">No data yet for the current month</p>
+                )}
+                {mom != null && momLabelA && momLabelB && (
                   <p
                     className={`mt-1 text-xs font-medium ${
                       mom > 0 ? 'text-chart-3' : mom < 0 ? 'text-chart-4' : 'text-muted-foreground'
                     }`}>
-                    {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'} {Math.abs(mom).toFixed(1)}% MoM
-                  </p>
-                ) : (
-                  <p className="mt-1 flex items-start gap-1.5 text-xs text-muted-foreground">
-                    <AlertTriangle
-                      className="mt-0.5 h-3.5 w-3.5 shrink-0 text-chart-4"
-                      aria-hidden
-                    />
-                    <span>Not enough data to show month-over-month change.</span>
+                    {mom > 0 ? '↗' : mom < 0 ? '↘' : '→'} {Math.abs(mom).toFixed(1)}% MoM (
+                    {momLabelA} vs {momLabelB})
                   </p>
                 )}
               </div>
