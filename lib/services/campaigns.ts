@@ -181,21 +181,21 @@ export async function generateCampaign(
     model: 'gpt-5-nano',
     input: `
       ROLE
-      You are a marketing copywriter specializing in UGC (user-generated content) style ads. Generate a short-form video campaign script for a seller dashboard.
+      You are a marketing copywriter specializing in UGC (user-generated content) style ads for consumer products. Generate a short-form video campaign script targeting customers who would buy and use this product.
 
       CONTEXT
       Product: ${productContext}
-      Positive dimension (customer strength) with evidence:
+      Positive dimension (customer strength) with real customer evidence:
       ${input}
 
       TASK
-      Generate ONE UGC-style campaign. Use ONLY evidence that is positive (praise)—ignore negative evidence entirely. Do not invert complaints into praise, add attributes not stated in positive evidence, or contradict any quote.
+      Generate ONE UGC-style campaign aimed at potential customers of this product. The ad should feel like a real person sharing their genuine experience with the product. Use ONLY evidence that is positive (praise)—ignore negative evidence entirely. Do not invert complaints into praise, add attributes not stated in positive evidence, or contradict any quote.
       The output should include:
       - A catchy title (can use emoji)
-      - Hook: A POV or attention-grabbing opening line in quotes
-      - Script: 4-6 scenes with timing, e.g. "Scene 1 (3s): Description"
+      - Hook: A POV or attention-grabbing opening line in quotes, from the perspective of someone using the product
+      - Script: 4-6 scenes with timing, e.g. "Scene 1 (3s): Description". Scenes should show someone using or benefiting from the product
       - Music: Genre or mood suggestion
-      - CTA: Call-to-action for link in bio
+      - CTA: Call-to-action for purchasing the product (e.g. link in bio, shop now)
 
       OUTPUT FORMAT (STRICT)
       Return ONLY valid JSON with exactly 1 object:

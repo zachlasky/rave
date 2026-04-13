@@ -39,7 +39,7 @@ export async function POST(request: Request) {
 
     const { data: product } = await supabase
       .from('amazon_products')
-      .select('id')
+      .select('id, product_line, variant, product_categories (name)')
       .eq('asin', asinUpper)
       .single();
 
@@ -85,7 +85,14 @@ export async function POST(request: Request) {
       );
     }
 
-    const productContext = `ASIN ${asinUpper}`;
+    const pc = product.product_categories as { name: string } | { name: string }[] | null;
+    const categoryName = Array.isArray(pc) ? pc[0]?.name : pc?.name;
+    const productContext = [
+      product.product_line,
+      product.variant ? `— ${product.variant}` : null,
+      categoryName ? `(${categoryName})` : null,
+      `[ASIN: ${asinUpper}]`
+    ].filter(Boolean).join(' ');
     const aggregatedDimension = {
       id: productCategoryDimensionId,
       name: dimension.name,
