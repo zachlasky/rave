@@ -144,10 +144,10 @@ const InsightsTable = ({ data, view = 'default' }: TInsightsTableProps) => {
                     '—'
                   )}
                 </td>
-                <td className="px-6 py-4 text-sm text-muted-foreground whitespace-nowrap">
+                <td className="px-6 py-4 align-top text-sm text-muted-foreground whitespace-nowrap">
                   {formatCreated(insight.created_at)}
                 </td>
-                <td className="px-6 py-4 whitespace-nowrap text-right">
+                <td className="px-6 py-4 align-top whitespace-nowrap text-right">
                   <div className="flex items-center justify-end gap-1">
                     <button
                       type="button"
