@@ -32,7 +32,7 @@ export async function POST(request: Request) {
     }
 
     const asinUpper = asin.trim().toUpperCase();
-    const dimension = await getDimensionById(asinUpper, dimensionId.trim());
+    const dimension = await getDimensionById(asinUpper, dimensionId.trim(), 'high');
     if (!dimension) {
       return NextResponse.json({ error: 'No reviews found in the last 30 days for this dimension.' }, { status: 404 });
     }

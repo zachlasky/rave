@@ -1,11 +1,6 @@
 import OpenAI from 'openai';
 
 import { createClient } from '@/lib/supabase/server';
-import {
-  getCategoryFromDb,
-  getDimensionById,
-  getProductCategoryDimensionId
-} from '@/lib/services/trends';
 
 export type TProductCampaign = {
   id: string;
@@ -227,7 +222,7 @@ export async function generateCampaign(
   if (!parsed?.generated_campaign) return null;
 
   return {
-    evidence: dimension.evidence?.slice(0, 3) ?? parsed.evidence ?? [],
+    evidence: parsed.evidence?.length ? parsed.evidence : dimension.evidence?.slice(0, 3) ?? [],
     dimension_id: dimension.id ?? parsed.dimension_id,
     campaign: {
       text: parsed.generated_campaign,

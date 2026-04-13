@@ -180,10 +180,19 @@ type TAnalysisDimension = {
 
 const ANALYSIS_WINDOW_DAYS = 30;
 
-/** Fetches dimension name and evidence by dimension id. Aggregates evidence from multiple analyses (last 30 days) so we have more quotes when a single analysis has empty evidence. */
+const SCORE_THRESHOLD = 8;
+
+/**
+ * Fetches dimension name and evidence by dimension id. Aggregates evidence from
+ * multiple analyses (last 30 days). When scoreFilter is provided, only includes
+ * evidence from reviews where the dimension score matches the filter:
+ *   'low'  → score < SCORE_THRESHOLD (for insights — negative sentiment)
+ *   'high' → score >= SCORE_THRESHOLD (for campaigns — positive sentiment)
+ */
 const getDimensionById = async (
   asin: string,
-  dimensionId: string
+  dimensionId: string,
+  scoreFilter?: 'low' | 'high'
 ): Promise<{ id: string; name: string; evidence: string[] } | null> => {
   const supabase = await createClient();
 
@@ -217,6 +226,10 @@ const getDimensionById = async (
     const dim = dimensions?.find((d) => d.id === dimensionId);
     if (!dim) continue;
     if (!dimensionName) dimensionName = dim.name ?? '';
+    if (scoreFilter && dim.score != null) {
+      if (scoreFilter === 'low' && dim.score >= SCORE_THRESHOLD) continue;
+      if (scoreFilter === 'high' && dim.score < SCORE_THRESHOLD) continue;
+    }
     const ev = Array.isArray(dim.evidence) ? dim.evidence.filter(Boolean) : [];
     ev.forEach((e) => evidenceSet.add(e));
   }

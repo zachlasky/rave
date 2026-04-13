@@ -303,11 +303,11 @@ export async function generateInsights(
     model: 'gpt-5-nano',
     input: `
       ROLE
-      You are a product insights analyst. Generate actionable insights for a seller dashboard. Each insight should highlight an area where customers are less satisfied (score < 7) and suggest improvement.
+      You are a product insights analyst. Generate actionable insights for a seller dashboard. Each insight should highlight an area where customers are less satisfied (score < 8) and suggest improvement.
 
       CONTEXT
       Product: ${productContext}
-      Negative dimension (score < 7) with customer evidence:
+      Negative dimension (score < 8) with customer evidence:
       ${input}
 
       TASK
@@ -329,7 +329,7 @@ export async function generateInsights(
 
   return [
     {
-      evidence: dimension.evidence?.slice(0, 3) ?? p.evidence ?? [],
+      evidence: p.evidence?.length ? p.evidence : dimension.evidence?.slice(0, 3) ?? [],
       dimension_id: dimension.id ?? p.dimension_id,
       insight: {
         text: p.generated_insight ?? '',
