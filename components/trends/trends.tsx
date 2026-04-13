@@ -27,6 +27,7 @@ type TTrendsProps = {
   reviewAnalysisData: TChartData;
   dimensionCooldowns?: Record<string, TDimensionCooldown>;
   campaignCooldowns?: Record<string, TDimensionCooldown>;
+  latestReviewDate?: string | null;
   asin?: string;
   productLine?: string;
   variant?: string;
@@ -74,10 +75,16 @@ const formatCooldownMessage = (lastCreatedAt: string) => {
     : 'Available now';
 };
 
+const hasNewReviewsSince = (lastCreatedAt: string | null, latestReviewDate: string | null) => {
+  if (!lastCreatedAt || !latestReviewDate) return true;
+  return new Date(latestReviewDate) > new Date(lastCreatedAt);
+};
+
 const Trends = ({
   reviewAnalysisData,
   dimensionCooldowns = {},
   campaignCooldowns = {},
+  latestReviewDate,
   asin,
   productLine,
   variant
@@ -287,14 +294,17 @@ const Trends = ({
                 ? (() => {
                     const cooldown = campaignCooldowns[dimensionName];
                     const onCooldown = cooldown && !cooldown.canGenerate;
+                    const noNewReviews = !hasNewReviewsSince(cooldown?.lastCreatedAt ?? null, latestReviewDate ?? null);
                     return (
                       <button
                         type="button"
-                        disabled={!!generatingCampaign || !dimensionId || onCooldown}
+                        disabled={!!generatingCampaign || !dimensionId || onCooldown || noNewReviews}
                         onClick={() => handleGenerateCampaign(dimensionId)}
                         title={
                           onCooldown && cooldown?.lastCreatedAt
                             ? formatCooldownMessage(cooldown.lastCreatedAt)
+                            : noNewReviews
+                            ? 'No new reviews since last generation'
                             : undefined
                         }
                         className="shrink-0 rounded-lg border border-chart-3/50 bg-chart-3/10 px-3 py-1.5 text-xs font-medium text-chart-3 hover:bg-chart-3/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
@@ -306,6 +316,8 @@ const Trends = ({
                                 ? formatCooldownMessage(cooldown.lastCreatedAt)
                                 : '7d cooldown'
                             })`
+                          : noNewReviews
+                          ? 'Generate Campaign (No new reviews)'
                           : 'Generate Campaign'}
                       </button>
                     );
@@ -313,14 +325,17 @@ const Trends = ({
                 : (() => {
                     const cooldown = dimensionCooldowns[dimensionName];
                     const onCooldown = cooldown && !cooldown.canGenerate;
+                    const noNewReviews = !hasNewReviewsSince(cooldown?.lastCreatedAt ?? null, latestReviewDate ?? null);
                     return (
                       <button
                         type="button"
-                        disabled={!!generating || !dimensionId || onCooldown}
+                        disabled={!!generating || !dimensionId || onCooldown || noNewReviews}
                         onClick={() => handleGenerateInsight(dimensionId)}
                         title={
                           onCooldown && cooldown?.lastCreatedAt
                             ? formatCooldownMessage(cooldown.lastCreatedAt)
+                            : noNewReviews
+                            ? 'No new reviews since last generation'
                             : undefined
                         }
                         className="shrink-0 rounded-lg border border-chart-4/50 bg-chart-4/10 px-3 py-1.5 text-xs font-medium text-chart-4 hover:bg-chart-4/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed">
@@ -332,6 +347,8 @@ const Trends = ({
                                 ? formatCooldownMessage(cooldown.lastCreatedAt)
                                 : '7d cooldown'
                             })`
+                          : noNewReviews
+                          ? 'Generate Insight (No new reviews)'
                           : 'Generate Insight'}
                       </button>
                     );

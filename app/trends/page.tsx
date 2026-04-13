@@ -45,12 +45,18 @@ const Page = async ({ searchParams }: TPageProps) => {
     getCampaignDimensionCooldowns(asin)
   ]);
   const chartData = getChartDataFromReviewAnalysis(reviewAnalysisRows);
+  const latestReviewDate = reviewAnalysisRows.reduce<string | null>(
+    (max, row) =>
+      !max || new Date(row.review_date) > new Date(max) ? row.review_date : max,
+    null
+  );
 
   return (
     <Trends
       reviewAnalysisData={chartData}
       dimensionCooldowns={dimensionCooldowns}
       campaignCooldowns={campaignCooldowns}
+      latestReviewDate={latestReviewDate}
       asin={asin}
       productLine={product.product_line}
       variant={product.variant}
