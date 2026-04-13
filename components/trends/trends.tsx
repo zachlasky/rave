@@ -75,6 +75,11 @@ const formatCooldownMessage = (lastCreatedAt: string) => {
     : 'Available now';
 };
 
+/**
+ * Prevent generating insights or campaigns if no new reviews since last generation.
+ * Compares the most recent review date against the dimension's last generation timestamp.
+ * Returns true (has new reviews) if there's no prior generation or no review data yet.
+ */
 const hasNewReviewsSince = (lastCreatedAt: string | null, latestReviewDate: string | null) => {
   if (!lastCreatedAt || !latestReviewDate) return true;
   return new Date(latestReviewDate) > new Date(lastCreatedAt);

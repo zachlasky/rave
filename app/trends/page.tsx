@@ -45,6 +45,7 @@ const Page = async ({ searchParams }: TPageProps) => {
     getCampaignDimensionCooldowns(asin)
   ]);
   const chartData = getChartDataFromReviewAnalysis(reviewAnalysisRows);
+  // Used to prevent generating insights or campaigns if no new reviews since last generation
   const latestReviewDate = reviewAnalysisRows.reduce<string | null>(
     (max, row) =>
       !max || new Date(row.review_date) > new Date(max) ? row.review_date : max,
