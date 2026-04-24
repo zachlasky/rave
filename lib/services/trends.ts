@@ -72,22 +72,42 @@ const MONTH_NAMES = [
   'Dec'
 ];
 
-const getDataForDimension = (
-  dimensionData: { name: string; score: number | null }[]
-): { name: string; score: number | null }[] => {
-  const byMonth = new Map<string, { sum: number; count: number }>();
+export type TChartDataPoint = {
+  name: string;
+  score: number | null;
+  totalReviews: number;
+  positivePercent: number | null;
+  topEvidence: string[];
+};
 
-  dimensionData.forEach(({ name, score }) => {
+const getDataForDimension = (
+  dimensionData: TDimensionDataPoint[]
+): TChartDataPoint[] => {
+  const byMonth = new Map<
+    string,
+    { sum: number; count: number; positiveCount: number; evidenceCounts: Map<string, number> }
+  >();
+
+  dimensionData.forEach(({ name, score, evidence }) => {
     if (score == null) return;
     const date = new Date(name);
     const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
-    const existing = byMonth.get(key);
-    if (existing) {
-      existing.sum += score;
-      existing.count += 1;
-    } else {
-      byMonth.set(key, { sum: score, count: 1 });
+    const existing = byMonth.get(key) ?? {
+      sum: 0,
+      count: 0,
+      positiveCount: 0,
+      evidenceCounts: new Map<string, number>()
+    };
+    existing.sum += score;
+    existing.count += 1;
+    if (score >= SCORE_THRESHOLD) existing.positiveCount += 1;
+    // Collect evidence from non-positive reviews for "why is this score low" context
+    if (score < SCORE_THRESHOLD) {
+      evidence.filter(Boolean).forEach((e) => {
+        existing.evidenceCounts.set(e, (existing.evidenceCounts.get(e) ?? 0) + 1);
+      });
     }
+    byMonth.set(key, existing);
   });
 
   // Fixed 12-month window: from 11 months ago through current month (12 points)
@@ -96,27 +116,44 @@ const getDataForDimension = (
   start.setDate(1);
   start.setHours(0, 0, 0, 0);
 
-  const result: { name: string; score: number | null }[] = [];
+  const result: TChartDataPoint[] = [];
   const cursor = new Date(start);
   for (let i = 0; i < 12; i++) {
     const year = cursor.getFullYear();
     const month = cursor.getMonth() + 1;
     const key = `${year}-${String(month).padStart(2, '0')}`;
     const data = byMonth.get(key);
+    const negativeCount = data ? data.count - data.positiveCount : 0;
+    const topEvidence: string[] = data && negativeCount > 0
+      ? [...data.evidenceCounts.entries()]
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 10)
+          .map(([text]) => text)
+      : [];
     result.push({
       name: `${MONTH_NAMES[month - 1]} ${year}`,
-      score: data ? Math.round((data.sum / data.count) * 10) / 10 : null
+      score: data ? Math.round((data.sum / data.count) * 10) / 10 : null,
+      totalReviews: data?.count ?? 0,
+      positivePercent: data ? Math.round((data.positiveCount / data.count) * 100) : null,
+      topEvidence
     });
     cursor.setMonth(cursor.getMonth() + 1);
   }
   return result;
 };
 
-type TDimensionWithId = { id: string; name: string; score: number | null };
+type TDimensionWithId = { id: string; name: string; score: number | null; evidence: string[]; reasons: string[] };
+
+type TDimensionDataPoint = {
+  name: string;
+  score: number | null;
+  evidence: string[];
+  reasons: string[];
+};
 
 const mapReviewAnalysisData = (
   reviewAnalysisData: { dimensions: string; review_date: string }[]
-): { byDimension: Record<string, { name: string; score: number | null }[]>; dimensionIds: Record<string, string> } => {
+): { byDimension: Record<string, TDimensionDataPoint[]>; dimensionIds: Record<string, string> } => {
   const normalizedData = reviewAnalysisData.map((reviewAnalysis) => ({
     dimensions: JSON.parse(reviewAnalysis.dimensions) as TDimensionWithId[],
     review_date: normalizeReviewDate(reviewAnalysis.review_date)
@@ -127,7 +164,7 @@ const mapReviewAnalysisData = (
   ].sort();
 
   const dimensionIds: Record<string, string> = {};
-  const byDimension: Record<string, { name: string; score: number | null }[]> = {};
+  const byDimension: Record<string, TDimensionDataPoint[]> = {};
   allDimensionNames.forEach((name) => {
     byDimension[name] = [];
   });
@@ -136,13 +173,16 @@ const mapReviewAnalysisData = (
     reviewAnalysis.dimensions.forEach((d) => {
       if (d.id && !dimensionIds[d.name]) dimensionIds[d.name] = d.id;
     });
-    const scoreByDimension = Object.fromEntries(
-      reviewAnalysis.dimensions.map((d) => [d.name, d.score ?? null])
+    const dimByName = Object.fromEntries(
+      reviewAnalysis.dimensions.map((d) => [d.name, d])
     );
     allDimensionNames.forEach((dimensionName) => {
+      const dim = dimByName[dimensionName];
       byDimension[dimensionName].push({
         name: reviewAnalysis.review_date,
-        score: scoreByDimension[dimensionName] ?? null
+        score: dim?.score ?? null,
+        evidence: dim?.evidence ?? [],
+        reasons: dim?.reasons ?? []
       });
     });
   });
@@ -152,7 +192,7 @@ const mapReviewAnalysisData = (
 
 export type TChartData = Record<
   string,
-  { dimensionId: string; data: { name: string; score: number | null }[] }
+  { dimensionId: string; data: TChartDataPoint[] }
 >;
 
 const getChartDataFromReviewAnalysis = (

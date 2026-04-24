@@ -15,7 +15,7 @@ import {
   ReferenceLine
 } from 'recharts';
 
-import type { TChartData } from '@/lib/services/trends';
+import type { TChartData, TChartDataPoint } from '@/lib/services/trends';
 import { cn } from '@/lib/utils';
 
 type TDimensionCooldown = {
@@ -52,15 +52,32 @@ const CustomTooltip = ({
   label
 }: {
   active?: boolean;
-  payload?: { value: number }[];
+  payload?: { value: number; payload: TChartDataPoint }[];
   label?: string;
 }) => {
   if (!active || !payload?.length || payload[0].value == null) return null;
+  const point = payload[0].payload;
   return (
-    <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-xl">
+    <div className="rounded-lg border border-border bg-card px-4 py-3 shadow-xl max-w-xs">
       <p className="text-xs font-mono text-muted-foreground uppercase tracking-wider">{label}</p>
       <p className="mt-1 text-lg font-bold text-foreground">{payload[0].value.toFixed(1)}</p>
-      <p className="text-xs text-muted-foreground">out of 10</p>
+      <p className="text-xs text-muted-foreground">
+        out of 10 · {point.totalReviews} review{point.totalReviews !== 1 ? 's' : ''}
+      </p>
+      {point.topEvidence.length > 0 && (
+        <div className="mt-2 border-t border-border pt-2">
+          <p className="text-[10px] font-mono font-medium text-muted-foreground uppercase tracking-wider mb-1">
+            Evidence
+          </p>
+          <ul className="space-y-1">
+            {point.topEvidence.map((e) => (
+              <li key={e} className="text-xs italic text-muted-foreground">
+                &ldquo;{e}&rdquo;
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 };
