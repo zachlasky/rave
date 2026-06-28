@@ -1,0 +1,13 @@
+{
+  "compilerOptions": {
+    "module": "ESNext",   // <-- emit ES modules
+    "target": "ES2020",   // or ES2017+
+    "outDir": "dist",
+    "rootDir": "src",
+    "moduleResolution": "node",
+    "esModuleInterop": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+  },
+  "include": ["src/**/*.ts"]
+}
