@@ -177,19 +177,3 @@ The app reads from / writes to these tables:
 | *(insights / campaigns tables)* | Saved generations with favorite/archive flags |
 
 Enable **Row-Level Security** on all tables before going to production — the publishable key ships to the browser, so RLS is your real access boundary.
-
----
-
-## Screenshots
-
-Screenshots referenced above live in [`docs/screenshots/`](docs/screenshots/). Expected files:
-
-| File | Page |
-|------|------|
-| `home.png` | Home / landing (hero) |
-| `products.png` | Products |
-| `trends.png` | Trends |
-| `insights.png` | Insights |
-| `campaigns.png` | Campaigns |
-| `reviews.png` | Reviews |
-</content>
